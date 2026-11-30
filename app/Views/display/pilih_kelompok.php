@@ -597,7 +597,7 @@ $grup = isset($grup) && is_array($grup)
 
             <img
                 class="header-logo"
-                src="<?= base_url('assets/images/logokota.png') ?>"
+                src="<?= base_url('assets/logokota.png') ?>"
                 alt="Logo Kota Tangerang"
             >
 
@@ -608,7 +608,7 @@ $grup = isset($grup) && is_array($grup)
 
             <img
                 class="header-logo"
-                src="<?= base_url('assets/images/mpp2.png') ?>"
+                src="<?= base_url('assets/mpp2.png') ?>"
                 alt="Logo MPP"
             >
 

@@ -21,9 +21,6 @@ class AuthController extends BaseController
      * ============================================================
      * CATAT AKTIVITAS LOGIN / LOGOUT
      * ============================================================
-     *
-     * Pencatatan log tidak boleh menyebabkan proses login
-     * atau logout gagal apabila terjadi masalah database log.
      */
     protected function catatAktivitas(
         ?int $userId,
@@ -32,12 +29,21 @@ class AuthController extends BaseController
         string $aktivitas
     ): void {
         try {
+            // Ambil informasi browser dan perangkat.
             $userAgent = $this->request->getUserAgent();
 
-            $perangkat = trim(
-                $userAgent->getBrowser() . ' / ' .
-                $userAgent->getPlatform()
-            );
+            $browser = $userAgent->getBrowser() ?: 'Unknown Browser';
+            $platform = $userAgent->getPlatform() ?: 'Unknown OS';
+
+            $jenisPerangkat = $userAgent->isMobile()
+                ? ($userAgent->getMobile() ?: 'Mobile')
+                : 'Desktop';
+
+            $perangkat = implode(' / ', [
+                $browser,
+                $platform,
+                $jenisPerangkat,
+            ]);
 
             $this->logUserLoginModel->insert([
                 'user_id'     => $userId,
@@ -62,10 +68,6 @@ class AuthController extends BaseController
      * ============================================================
      * LOGIN ADMIN / PETUGAS
      * ============================================================
-     *
-     * POST /login
-     *
-     * Mendukung JSON dan form HTML.
      */
     public function login(): ResponseInterface
     {
@@ -90,11 +92,7 @@ class AuthController extends BaseController
         $username = trim((string) ($input['username'] ?? ''));
         $password = (string) ($input['password'] ?? '');
 
-        /**
-         * --------------------------------------------------------
-         * VALIDASI INPUT
-         * --------------------------------------------------------
-         */
+        // Validasi input.
         if ($username === '' || $password === '') {
             if (!$isJson) {
                 return redirect()->back()
@@ -112,20 +110,12 @@ class AuthController extends BaseController
                 ]);
         }
 
-        /**
-         * --------------------------------------------------------
-         * CARI USER
-         * --------------------------------------------------------
-         */
+        // Cari user.
         $user = $this->userModel
             ->where('username', $username)
             ->first();
 
-        /**
-         * --------------------------------------------------------
-         * LOGIN GAGAL
-         * --------------------------------------------------------
-         */
+        // Login gagal.
         if (
             !$user ||
             !password_verify($password, $user['password'])
@@ -155,11 +145,7 @@ class AuthController extends BaseController
                 ]);
         }
 
-        /**
-         * --------------------------------------------------------
-         * VALIDASI ROLE
-         * --------------------------------------------------------
-         */
+        // Validasi role.
         $roleId = (int) $user['role_id'];
 
         if (!in_array($roleId, [1, 2], true)) {
@@ -188,11 +174,7 @@ class AuthController extends BaseController
                 ]);
         }
 
-        /**
-         * --------------------------------------------------------
-         * BUAT SESSION LOGIN
-         * --------------------------------------------------------
-         */
+        // Buat session login.
         $session = session();
         $session->regenerate(true);
 
@@ -204,11 +186,7 @@ class AuthController extends BaseController
             'username'     => $user['username'],
         ]);
 
-        /**
-         * --------------------------------------------------------
-         * CATAT LOGIN BERHASIL
-         * --------------------------------------------------------
-         */
+        // Catat login berhasil.
         $this->catatAktivitas(
             (int) $user['id'],
             (string) $user['username'],
@@ -218,11 +196,7 @@ class AuthController extends BaseController
             'Login Berhasil'
         );
 
-        /**
-         * --------------------------------------------------------
-         * REDIRECT FORM HTML
-         * --------------------------------------------------------
-         */
+        // Redirect form HTML.
         if (!$isJson) {
             $destination = $roleId === 1
                 ? 'admin/dashboard'
@@ -231,11 +205,7 @@ class AuthController extends BaseController
             return redirect()->to(site_url($destination));
         }
 
-        /**
-         * --------------------------------------------------------
-         * RESPONSE JSON
-         * --------------------------------------------------------
-         */
+        // Response JSON.
         return $this->response->setJSON([
             'status'  => true,
             'message' => 'Login berhasil.',
@@ -252,18 +222,12 @@ class AuthController extends BaseController
      * ============================================================
      * LOGOUT ADMIN / PETUGAS
      * ============================================================
-     *
-     * POST /logout
      */
     public function logout(): ResponseInterface
     {
         $session = session();
 
-        /**
-         * --------------------------------------------------------
-         * AMBIL DATA SEBELUM SESSION DIHAPUS
-         * --------------------------------------------------------
-         */
+        // Catat aktivitas sebelum session dihapus.
         if ($session->get('is_logged_in')) {
             $userId = $session->get('user_id');
             $instansiId = $session->get('instansi_id');
@@ -276,11 +240,7 @@ class AuthController extends BaseController
             );
         }
 
-        /**
-         * --------------------------------------------------------
-         * HAPUS SESSION
-         * --------------------------------------------------------
-         */
+        // Hapus session.
         $session->destroy();
 
         $accept = $this->request->getHeaderLine('Accept');

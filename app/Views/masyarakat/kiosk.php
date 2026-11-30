@@ -25,16 +25,37 @@
             box-sizing: border-box;
         }
 
+        /* matikan efek "memantul" (rubber-band) di ujung atas/bawah supaya tidak muncul area putih */
+        html {
+            overscroll-behavior: none;
+            background: var(--navy-light);
+        }
+
         body {
+            overscroll-behavior: none;
             margin: 0;
             min-height: 100vh;
             font-family: "Segoe UI", Arial, sans-serif;
             color: var(--navy);
+            /* transparan: kalau diisi warna, menutupi background kota (layer z-index:-1 di bawah body) */
+            background: transparent;
+        }
+
+        /* Background dipasang di layer sendiri (bukan background-attachment: fixed)
+           supaya tidak digambar ulang setiap kali di-scroll */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            transform: translateZ(0);
+            will-change: transform;
             background:
-                url('<?= base_url('assets/bgkota.jpg') ?>') center / cover no-repeat fixed,
+                url('<?= base_url('assets/bgkota.jpeg') ?>') center / cover no-repeat,
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMax slice'%3E%3Cg fill='%23fff' opacity='.92'%3E%3Cellipse cx='260' cy='170' rx='150' ry='42'/%3E%3Cellipse cx='370' cy='150' rx='110' ry='50'/%3E%3Cellipse cx='180' cy='155' rx='90' ry='36'/%3E%3Cellipse cx='1150' cy='120' rx='170' ry='44'/%3E%3Cellipse cx='1270' cy='100' rx='110' ry='50'/%3E%3Cellipse cx='1050' cy='108' rx='90' ry='34'/%3E%3Cellipse cx='760' cy='260' rx='130' ry='32' opacity='.7'/%3E%3Cellipse cx='1450' cy='280' rx='120' ry='30' opacity='.7'/%3E%3C/g%3E%3Cg fill='%238fb8dd'%3E%3Crect x='0' y='520' width='120' height='380'/%3E%3Crect x='130' y='470' width='90' height='430'/%3E%3Crect x='300' y='540' width='140' height='360'/%3E%3Crect x='560' y='500' width='100' height='400'/%3E%3Crect x='820' y='530' width='130' height='370'/%3E%3Crect x='1080' y='480' width='110' height='420'/%3E%3Crect x='1330' y='520' width='140' height='380'/%3E%3C/g%3E%3Cg fill='%234f86b8'%3E%3Crect x='60' y='600' width='140' height='300'/%3E%3Crect x='220' y='560' width='100' height='340'/%3E%3Crect x='440' y='620' width='120' height='280'/%3E%3Crect x='690' y='570' width='110' height='330'/%3E%3Crect x='950' y='610' width='120' height='290'/%3E%3Crect x='1200' y='580' width='100' height='320'/%3E%3Crect x='1450' y='600' width='150' height='300'/%3E%3C/g%3E%3Cg fill='%23173d68'%3E%3Crect x='0' y='700' width='180' height='200'/%3E%3Crect x='170' y='660' width='120' height='240'/%3E%3Crect x='340' y='720' width='160' height='180'/%3E%3Crect x='540' y='680' width='130' height='220'/%3E%3Crect x='740' y='730' width='170' height='170'/%3E%3Crect x='960' y='690' width='140' height='210'/%3E%3Crect x='1160' y='720' width='160' height='180'/%3E%3Crect x='1380' y='680' width='220' height='220'/%3E%3C/g%3E%3Cg fill='%23f4c430' opacity='.85'%3E%3Crect x='185' y='690' width='10' height='14'/%3E%3Crect x='215' y='720' width='10' height='14'/%3E%3Crect x='560' y='710' width='10' height='14'/%3E%3Crect x='600' y='750' width='10' height='14'/%3E%3Crect x='980' y='720' width='10' height='14'/%3E%3Crect x='1020' y='760' width='10' height='14'/%3E%3Crect x='1410' y='710' width='10' height='14'/%3E%3Crect x='1470' y='750' width='10' height='14'/%3E%3C/g%3E%3C/svg%3E")
-                    center bottom / cover no-repeat fixed,
-                linear-gradient(180deg, #5eb6f2 0%, #9bd3f7 45%, #d9efff 100%) fixed;
+                    center bottom / cover no-repeat,
+                linear-gradient(180deg, #5eb6f2 0%, #9bd3f7 45%, #d9efff 100%);
         }
 
         .kiosk-wrapper {
@@ -52,7 +73,17 @@
             background: var(--soft-white);
             border-radius: 22px;
             overflow: hidden;
+            overflow: clip; /* clip (bukan hidden) supaya position: sticky tetap bekerja */
             box-shadow: 0 25px 70px rgba(7,24,45,.35);
+        }
+
+        /* header + jam menempel di atas saat halaman di-scroll */
+        .kiosk-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            transform: translateZ(0);
+            will-change: transform;
         }
 
         /* HEADER */
@@ -190,22 +221,73 @@
             border-bottom: 1px solid #edf0f3;
         }
 
-        .toolbar-left {
+        /* JAM HIDUP */
+        .live-clock {
             display: flex;
             align-items: center;
-            gap: 0;
+            gap: 18px;
         }
 
-        .toolbar-title {
-            margin: 0;
-            font-size: 13px;
-            font-weight: 700;
+        .live-clock-time {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* tiap angka (jam / menit / detik) dalam satu kotak biru tua */
+        .live-clock-time .clock-box {
+            width: 56px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #eef2f7;
+            border: 1px solid var(--border);
+            color: var(--navy);
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: .5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .live-clock-colon {
+            color: var(--navy-light);
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .live-clock-zone {
+            align-self: flex-end;
+            margin: 0 0 4px 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--yellow);
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .8px;
+        }
+
+        .live-clock-divider {
+            align-self: stretch;
+            width: 1px;
+            background: var(--border);
+        }
+
+        .live-clock-day {
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.1;
             color: var(--navy);
         }
 
-        .toolbar-description {
-            margin: 2px 0 0;
-            font-size: 11px;
+        .live-clock-date {
+            margin-top: 3px;
+            font-size: 13px;
+            font-weight: 500;
             color: var(--gray);
         }
 
@@ -346,13 +428,14 @@
         .instansi-grid {
             display: grid;
             grid-template-columns: repeat(5,minmax(0,1fr));
+            grid-auto-rows: 1fr; /* semua baris sama tinggi */
             gap: 14px;
         }
 
         .instansi-card {
             position: relative;
             width: 100%;
-            min-height: 125px;
+            min-height: 150px; /* sama untuk kartu aktif & nonaktif */
             padding: 15px 12px;
             border: 1px solid var(--border);
             border-radius: 14px;
@@ -390,6 +473,48 @@
             transform: translateY(-1px);
         }
 
+        /* INSTANSI NONAKTIF: tetap tampil, abu-abu, tidak bisa dipencet */
+        .instansi-card.nonaktif {
+            background: #eceff3;
+            border-color: #d9dde2;
+            color: #8b94a1;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .instansi-card.nonaktif:hover {
+            transform: none;
+            border-color: #d9dde2;
+            box-shadow: none;
+        }
+
+        .instansi-card.nonaktif:hover::before {
+            transform: scaleY(0);
+        }
+
+        .instansi-card.nonaktif .instansi-logo img {
+            filter: grayscale(1);
+            opacity: .45;
+            mix-blend-mode: multiply;
+        }
+
+        .instansi-card.nonaktif .instansi-name {
+            color: #8b94a1;
+        }
+
+        .instansi-badge-nonaktif {
+            margin-top: 7px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: #d9dde2;
+            color: #5b6471;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+        }
+
         .instansi-card-inner {
             height: 100%;
             min-height: 92px;
@@ -414,7 +539,6 @@
             max-height: 100%;
             object-fit: contain;
             display: block;
-            mix-blend-mode: multiply;
         }
 
         .instansi-name {
@@ -681,6 +805,15 @@
             color: var(--navy);
         }
 
+        /* tombol belum bisa dipakai: abu-abu */
+        .btn-kiosk-yellow:disabled,
+        .btn-kiosk-yellow.disabled {
+            background: #d9dde2;
+            color: #8b94a1;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+
         /* STRUK ANTREAN (hitam putih, sama dengan hasil cetak) */
         .receipt {
             position: relative;
@@ -911,6 +1044,29 @@
                 padding: 15px;
             }
 
+            .live-clock {
+                gap: 12px;
+            }
+
+            .live-clock-time .clock-box {
+                width: 42px;
+                height: 42px;
+                font-size: 22px;
+                border-radius: 10px;
+            }
+
+            .live-clock-colon {
+                font-size: 20px;
+            }
+
+            .live-clock-day {
+                font-size: 15px;
+            }
+
+            .live-clock-date {
+                font-size: 12px;
+            }
+
             .kiosk-content {
                 padding: 18px 15px;
             }
@@ -921,7 +1077,7 @@
             }
 
             .instansi-card {
-                min-height: 105px;
+                min-height: 130px;
             }
 
             .queue-options {
@@ -975,6 +1131,11 @@
                 overflow: visible !important;
             }
 
+            body::before {
+                display: none !important;
+            }
+
+            .kiosk-sticky,
             .kiosk-header,
             .toolbar,
             .kiosk-content,
@@ -1154,6 +1315,8 @@
     <div class="kiosk-wrapper">
         <div class="kiosk-container">
 
+            <div class="kiosk-sticky">
+
             <!-- HEADER -->
             <header class="kiosk-header">
 
@@ -1180,10 +1343,21 @@
 
             <!-- TOOLBAR -->
             <div class="toolbar">
-                <div class="toolbar-left">
+                <div class="live-clock" role="timer" aria-label="Waktu saat ini">
+                    <div class="live-clock-time">
+                        <span class="clock-box" id="jamJam">--</span>
+                        <span class="live-clock-colon">:</span>
+                        <span class="clock-box" id="jamMenit">--</span>
+                        <span class="live-clock-colon">:</span>
+                        <span class="clock-box" id="jamDetik">--</span>
+                        <span class="live-clock-zone">WIB</span>
+                    </div>
+
+                    <div class="live-clock-divider"></div>
+
                     <div>
-                        <p class="toolbar-title">Layanan Antrean</p>
-                        <p class="toolbar-description">Pilih jenis layanan yang ingin digunakan</p>
+                        <div class="live-clock-day" id="jamHari">&nbsp;</div>
+                        <div class="live-clock-date" id="jamTanggal">&nbsp;</div>
                     </div>
                 </div>
 
@@ -1191,19 +1365,19 @@
                     <span class="service-select-label">Jenis Layanan</span>
 
                     <div class="dropdown service-select">
-                        <button type="button" class="service-select-button"
+                        <button type="button" class="service-select-button selected"
                             id="jenisLayananBtn"
                             data-bs-toggle="dropdown"
                             aria-expanded="false"
                             aria-haspopup="true">
-                            <span id="jenisLayananText">Pilih</span>
+                            <span id="jenisLayananText">Antrean Hari Ini</span>
                         </button>
 
                         <ul class="dropdown-menu" aria-labelledby="jenisLayananBtn">
                             <li>
                                 <button type="button" class="dropdown-item"
-                                    onclick="ubahLayanan('HARI_INI', 'Antrian Hari Ini')">
-                                    Antrian Hari Ini
+                                    onclick="ubahLayanan('HARI_INI', 'Antrean Hari Ini')">
+                                    Antrean Hari Ini
                                 </button>
                             </li>
                             <li>
@@ -1217,20 +1391,18 @@
                 </div>
             </div>
 
+            </div><!-- /.kiosk-sticky -->
+
             <!-- DAFTAR INSTANSI -->
             <main class="kiosk-content">
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Pilih Instansi</h2>
                         <p class="section-subtitle" id="sectionSubtitle">
-                            Silakan pilih instansi yang ingin Anda kunjungi
+                            Pilih instansi untuk mengambil nomor antrean hari ini
                         </p>
                     </div>
 
-                    <div class="section-badge">
-                        <i class="bi bi-hand-index-thumb"></i>
-                        Ketuk pilihan layanan
-                    </div>
                 </div>
 
                 <div class="instansi-grid" id="instansiGrid" aria-live="polite">
@@ -1240,9 +1412,8 @@
 
             <!-- TOMBOL LOGOUT -->
             <footer class="kiosk-bottom">
-                <a href="<?= site_url('logout') ?>" class="btn-logout">
-                    LOGOUT
-                </a>
+                <form action="<?= site_url('kiosk/logout') ?>" method="post" class="m-0">
+     
             </footer>
 
         </div>
@@ -1407,22 +1578,22 @@
 
                         <div class="receipt-divider"></div>
 
-                        <div class="receipt-label">NOMOR ANTRIAN</div>
+                        <div class="receipt-label">NOMOR ANTREAN</div>
                         <div class="receipt-number" id="nomorAntrean">-</div>
                         <div class="receipt-layanan">Layanan:<br><b id="receiptInstansi">-</b></div>
-                        <div class="receipt-priority d-none" id="receiptPrioritas">ANTRIAN PRIORITAS</div>
+                        <div class="receipt-priority d-none" id="receiptPrioritas">ANTREAN PRIORITAS</div>
 
                         <div class="receipt-divider"></div>
 
                         <div class="receipt-lines">
-                            <div>Tanggal Antrian: <b id="receiptTanggal">-</b></div>
+                            <div>Tanggal Antrean: <b id="receiptTanggal">-</b></div>
                             <div>Jam Pelayanan: <b>08.00 - 15.00 WIB</b></div>
                             <div>Nomor WA Pengaduan: <b>0852-8000-0191</b></div>
                         </div>
 
                         <div class="receipt-divider"></div>
 
-                        <p class="receipt-note">Jika Antrian terlewat mohon tunggu panggilan berikutnya.</p>
+                        <p class="receipt-note">Jika Antrean terlewat mohon tunggu panggilan berikutnya.</p>
                     </div>
                 </div>
 
@@ -1451,7 +1622,7 @@
         let instansiId = null;
         let instansiNama = null;
         let jenisAntrean = null;
-        let jenisLayanan = '';
+        let jenisLayanan = 'HARI_INI';
         let tanggalBooking = null;
         let sedangMengambilAntrean = false;
         let kalenderRequest = 0;
@@ -1509,7 +1680,14 @@
 
         function setTombolAntrean(aktif) {
             kuotaBolehDiambil = Boolean(aktif);
-            document.getElementById('btnAmbilNomor').disabled = !kuotaBolehDiambil || sedangMengambilAntrean;
+            perbaruiTombolAmbil();
+        }
+
+        // tombol "Ambil Nomor" aktif hanya jika kuota tersedia DAN jenis antrean sudah dipilih
+        function perbaruiTombolAmbil() {
+            const jenisDipilih = ['BIASA', 'PRIORITAS'].includes(jenisAntrean);
+            document.getElementById('btnAmbilNomor').disabled =
+                !kuotaBolehDiambil || !jenisDipilih || sedangMengambilAntrean;
         }
 
         /* LOGO INSTANSI */
@@ -1545,6 +1723,15 @@
                 .toUpperCase()
                 .replace(/\./g, '')
                 .replace(/\s+/g, ' ');
+        }
+
+        // Instansi dianggap nonaktif bila API mengirim status NONAKTIF / 0 / false
+        function instansiNonaktif(item) {
+            const raw = item.status_instansi ?? item.status ?? item.is_active ?? item.aktif;
+            if (raw === undefined || raw === null) return false;
+
+            return ['NONAKTIF', 'TIDAK AKTIF', 'INACTIVE', 'DISABLED', '0', 'FALSE']
+                .includes(String(raw).trim().toUpperCase());
         }
 
         function urlLogo(file) {
@@ -1594,9 +1781,16 @@
 
                     if (!Number.isSafeInteger(id) || id < 1 || !nama) return;
 
+                    const nonaktif = instansiNonaktif(item);
+
                     const button = document.createElement('button');
                     button.type = 'button';
-                    button.className = 'instansi-card';
+                    button.className = 'instansi-card' + (nonaktif ? ' nonaktif' : '');
+
+                    if (nonaktif) {
+                        button.setAttribute('aria-disabled', 'true');
+                        button.title = nama + ' sedang tidak aktif';
+                    }
 
                     const inner = document.createElement('div');
                     inner.className = 'instansi-card-inner';
@@ -1624,8 +1818,20 @@
                     nameBox.textContent = nama;
 
                     inner.append(logoBox, nameBox);
+
+                    if (nonaktif) {
+                        const badge = document.createElement('span');
+                        badge.className = 'instansi-badge-nonaktif';
+                        badge.textContent = 'Nonaktif';
+                        inner.appendChild(badge);
+                    }
+
                     button.appendChild(inner);
-                    button.addEventListener('click', () => pilihInstansi(id, nama));
+
+                    // instansi nonaktif: kartu abu-abu, tidak bisa dipencet (tanpa popup)
+                    if (!nonaktif) {
+                        button.addEventListener('click', () => pilihInstansi(id, nama));
+                    }
                     grid.appendChild(button);
                 });
             } catch (error) {
@@ -1675,7 +1881,7 @@
             const data = hasil.data;
 
             if (!['AKTIF', 'NONAKTIF'].includes(
-                    String(data.status_instansi || '').toUpperCase()
+                String(data.status_instansi || '').toUpperCase()
                 ) ||
                 typeof data.bisa_ambil !== 'boolean') {
                 throw new Error('Respons API kuota belum sesuai. Periksa backend.');
@@ -1886,6 +2092,7 @@
             element.setAttribute('aria-pressed', 'true');
 
             document.getElementById('errorJenis').style.display = 'none';
+            perbaruiTombolAmbil();
         }
 
         /* SIMPAN ANTREAN DAN TAMPILKAN STRUK */
@@ -1976,7 +2183,7 @@
                 alert(error.message);
             } finally {
                 sedangMengambilAntrean = false;
-                tombol.disabled = !kuotaBolehDiambil;
+                perbaruiTombolAmbil();
             }
         }
 
@@ -2044,21 +2251,9 @@
             mulaiTutupOtomatis();
         });
 
-        // Kembalikan halaman utama ke kondisi awal ("Pilih") untuk pengunjung berikutnya
+        // Kembalikan halaman utama ke kondisi awal ("Antrean Hari Ini") untuk pengunjung berikutnya
         function resetPilihanLayanan() {
-            ++pemeriksaanAwal;
-            ++pemeriksaanKuota;
-
-            jenisLayanan = '';
-            instansiId = null;
-            instansiNama = null;
-            jenisAntrean = null;
-            tanggalBooking = null;
-
-            document.getElementById('jenisLayananText').textContent = 'Pilih';
-            document.getElementById('jenisLayananBtn').classList.remove('selected');
-            document.getElementById('sectionSubtitle').textContent =
-                'Silakan pilih instansi yang ingin Anda kunjungi';
+            ubahLayanan('HARI_INI', 'Antrean Hari Ini');
         }
 
         modalReceiptEl.addEventListener('hidden.bs.modal', () => {
@@ -2068,6 +2263,25 @@
 
             resetPilihanLayanan();
         });
+
+        /* JAM HIDUP */
+        const NAMA_HARI_JAM = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+        const NAMA_BULAN_JAM = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+        function perbaruiJam() {
+            const n = new Date();
+            const dua = v => String(v).padStart(2, '0');
+
+            document.getElementById('jamJam').textContent = dua(n.getHours());
+            document.getElementById('jamMenit').textContent = dua(n.getMinutes());
+            document.getElementById('jamDetik').textContent = dua(n.getSeconds());
+            document.getElementById('jamHari').textContent = NAMA_HARI_JAM[n.getDay()];
+            document.getElementById('jamTanggal').textContent =
+                `${n.getDate()} ${NAMA_BULAN_JAM[n.getMonth()]} ${n.getFullYear()}`;
+        }
+
+        perbaruiJam();
+        setInterval(perbaruiJam, 1000);
 
         /* INISIALISASI HALAMAN */
         document.addEventListener('DOMContentLoaded', loadInstansi);

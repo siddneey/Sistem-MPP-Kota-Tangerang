@@ -2321,7 +2321,6 @@ async function simpanPengaturan(event) {
         || layananKuota < 1
         || !Number.isInteger(bookingKuota)
         || bookingKuota < 0
-        || bookingKuota > layananKuota
     ) {
         return alert(
             'Kuota layanan dan booking tidak valid.'

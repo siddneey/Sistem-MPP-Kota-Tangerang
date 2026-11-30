@@ -819,6 +819,7 @@ private function mulaiSuaraKelompok(
             $this->db->table('riwayat_layanan')->insert([
                 'antrean_id' => $row['antrean_id'],
                 'instansi_id' => $instansiTujuanId,
+                'diteruskan_dari_id' => $row['instansi_id'],
                 'layanan_id' => null,
                 'petugas_id' => null,
                 'status_layanan' => 'MENUNGGU',

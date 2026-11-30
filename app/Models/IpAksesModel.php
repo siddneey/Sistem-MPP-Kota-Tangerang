@@ -18,6 +18,6 @@ class IpAksesModel extends Model
     protected $useTimestamps = false;
 
     protected $validationRules = [
-        'ip_address' => 'required|valid_ip|max_length[45]',
+        'ip_address' => 'required|max_length[45]',
     ];
 }

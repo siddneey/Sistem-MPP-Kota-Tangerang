@@ -1,12 +1,12 @@
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('pageTitle') ?>
-    <div class="pk-heading">
-        <div>
-            <h1>Log User Login</h1>
-            <p>Pantau riwayat login, logout, dan aktivitas akses pengguna pada sistem MPP Kota Tangerang.</p>
-        </div>
+<div class="pk-heading">
+    <div>
+        <h1>Log User Login</h1>
+        <p>Pantau riwayat login, logout, dan aktivitas akses pengguna pada sistem MPP Kota Tangerang.</p>
     </div>
+</div>
 <?= $this->endSection() ?>
 
 <?= $this->section('styles') ?>
@@ -37,7 +37,7 @@
     grid-template-columns:repeat(4,minmax(0,1fr));
     gap:15px;
     margin-bottom:20px;
-} 
+}
 
 .log-stat-card {
     background:#fff;
@@ -130,12 +130,27 @@
     width:100%;
     height:39px;
     padding:0 10px;
-    border:1px solid var(--border);
+    border:1px solid #dfe4ea;
     border-radius:7px;
     background:#fff;
     color:var(--text);
     outline:none;
-    font-size:12px;
+    font-size:12.5px;
+}
+
+.log-filter-control.form-select {
+    width:100%;
+    height:39px;
+    padding:0.375rem 2.25rem 0.375rem 0.75rem;
+    color:#475467;
+    background-color:#fff;
+    background-image:var(--bs-form-select-bg-img);
+    background-repeat:no-repeat;
+    background-position:right 0.75rem center;
+    background-size:16px 12px;
+    appearance:none;
+    -webkit-appearance:none;
+    cursor:pointer;
 }
 
 .log-filter-control:focus {
@@ -144,6 +159,7 @@
 }
 
 .log-btn-search {
+    align-self:end;
     height:39px;
     padding:0 18px;
     border:0;
@@ -223,7 +239,6 @@
     text-align:center;
 }
 
-/* Kolom pengguna tetap rata kiri dengan jarak yang nyaman */
 .log-table td:nth-child(2) {
     text-align:left;
     padding-left:22px;
@@ -312,6 +327,7 @@
     color:var(--text);
     font-weight:600;
     font-size:12px;
+    white-space:nowrap;
 }
 
 .log-time-sub {
@@ -319,6 +335,7 @@
     color:#98a2b3;
     font-size:10px;
     margin-top:3px;
+    white-space:nowrap;
 }
 
 .log-ip-address {
@@ -372,13 +389,81 @@
 }
 
 .log-table-footer {
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    box-sizing:border-box;
+    gap:12px;
     padding:13px 17px;
     border-top:1px solid var(--border);
     color:#98a2b3;
     font-size:11px;
+}
+
+.log-table-footer span:first-child {
+    flex:0 0 auto;
+    margin-right:auto;
+    text-align:left;
+}
+
+.log-table-footer span:last-child {
+    flex:0 1 auto;
+    margin-left:auto;
+    text-align:right;
+}
+
+/* ==================== PAGINATION ==================== */
+
+.log-pagination {
     display:flex;
-    justify-content:space-between;
-    gap:10px;
+    align-items:center;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:12px 17px;
+    border-top:1px solid var(--border);
+}
+
+.log-pagination:empty {
+    display: none;
+}
+
+.log-pagination-link {
+    min-width:32px;
+    height:32px;
+    padding:0 9px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid #dfe4ea;
+    border-radius:6px;
+    background:#fff;
+    color:var(--navy);
+    font-size:11px;
+    font-weight:600;
+    text-decoration:none;
+    transition:.2s ease;
+}
+
+.log-pagination-link:hover {
+    background:#f1f4f8;
+    border-color:#cbd5e1;
+    color:var(--navy);
+}
+
+.log-pagination-link.active {
+    background:var(--navy);
+    border-color:var(--navy);
+    color:#fff;
+}
+
+.log-pagination-link.disabled {
+    color:#b8c0cc;
+    background:#f8f9fa;
+    border-color:#e8ebef;
+    pointer-events:none;
 }
 
 /* ==================== MODAL DETAIL ==================== */
@@ -465,7 +550,16 @@
     }
 
     .log-table-footer {
-        flex-direction:column;
+        flex-direction:row;
+        align-items:flex-start;
+    }
+
+    .log-table-footer span:last-child {
+        max-width:50%;
+    }
+
+    .log-pagination {
+        justify-content:center;
     }
 }
 </style>
@@ -527,19 +621,19 @@
         <div class="log-filter-group">
             <label for="logSearch">Cari Pengguna</label>
             <input type="search" id="logSearch" class="log-filter-control"
-                   placeholder="Username atau alamat IP...">
+                placeholder="Username atau alamat IP...">
         </div>
 
         <div class="log-filter-group">
             <label for="logFilterInstansi">Instansi</label>
-            <select id="logFilterInstansi" class="log-filter-control">
+            <select id="logFilterInstansi" class="form-select log-filter-control">
                 <option value="">Semua Instansi</option>
             </select>
         </div>
 
         <div class="log-filter-group">
             <label for="logFilterAktivitas">Jenis Aktivitas</label>
-            <select id="logFilterAktivitas" class="log-filter-control">
+            <select id="logFilterAktivitas" class="form-select log-filter-control">
                 <option value="">Semua Aktivitas</option>
                 <option value="Login Berhasil">Login Berhasil</option>
                 <option value="Logout">Logout</option>
@@ -597,8 +691,10 @@
 
     <div class="log-table-footer">
         <span id="logResultInfo">Memuat data...</span>
-        <span>Data aktivitas dari database MPP</span>
+        <span>Data aktivitas pengguna berdasarkan riwayat login, logout, dan percobaan akses</span>
     </div>
+
+    <div class="log-pagination" id="logPagination"></div>
 </div>
 
 <!-- MODAL DETAIL AKTIVITAS -->
@@ -627,6 +723,7 @@
                     'Logout'    => 'Waktu Logout',
                 ];
                 ?>
+
                 <?php foreach ($detailLabels as $id => $label): ?>
                     <div class="detail-item">
                         <span class="detail-label"><?= esc($label) ?></span>
@@ -650,14 +747,19 @@
 (() => {
     'use strict';
 
-    const endpoint = <?= json_encode(site_url('admin/log-user-login/data'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const endpoint = <?= json_encode(
+        site_url('admin/log-user-login/data'),
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+    ) ?>;
+
     const el = id => document.getElementById(id);
     const body = el('logTableBody');
+
+    const JUMLAH_PER_HALAMAN = 10;
 
     let semuaLog = [];
     let hasilFilter = [];
 
-    // Filter yang sedang diterapkan.
     let filterAktif = {
         kata: '',
         instansi: '',
@@ -665,7 +767,24 @@
         tanggal: ''
     };
 
-    // Mengamankan teks sebelum ditampilkan di tabel.
+    // ==================== TANGGAL HARI INI ====================
+
+    function tanggalLokalHariIni() {
+        const sekarang = new Date();
+
+        const tahun = sekarang.getFullYear();
+        const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+        const tanggal = String(sekarang.getDate()).padStart(2, '0');
+
+        return `${tahun}-${bulan}-${tanggal}`;
+    }
+
+    const tanggalHariIni = tanggalLokalHariIni();
+
+    el('logFilterTanggal').value = tanggalHariIni;
+
+    // ==================== UTILITAS ====================
+
     function escapeHTML(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({
             '&':'&amp;',
@@ -691,21 +810,37 @@
         );
     }
 
-    function isiStatistik() {
-        el('logTotal').textContent = semuaLog.length;
+    function ambilIP(log) {
+        return (
+            log.ip ??
+            log.ip_address ??
+            log.alamat_ip ??
+            log.ipAddress ??
+            log.client_ip ??
+            log.remote_addr ??
+            '-'
+        );
+    }
 
-        el('logLogin').textContent = semuaLog.filter(
+    // ==================== STATISTIK SESUAI FILTER ====================
+
+    function isiStatistik(data) {
+        el('logTotal').textContent = data.length;
+
+        el('logLogin').textContent = data.filter(
             x => x.aktivitas === 'Login Berhasil'
         ).length;
 
-        el('logLogout').textContent = semuaLog.filter(
+        el('logLogout').textContent = data.filter(
             x => x.aktivitas === 'Logout'
         ).length;
 
-        el('logGagal').textContent = semuaLog.filter(
+        el('logGagal').textContent = data.filter(
             x => x.aktivitas === 'Login Gagal'
         ).length;
     }
+
+    // ==================== FILTER INSTANSI ====================
 
     function isiInstansi() {
         const select = el('logFilterInstansi');
@@ -732,7 +867,86 @@
         }
     }
 
-    // Mengambil nilai filter hanya ketika tombol Cari Data diklik.
+    // ==================== URL PAGINATION ====================
+
+    function halamanDariURL() {
+        const params = new URLSearchParams(window.location.search);
+        const halaman = parseInt(params.get('page') || '1', 10);
+
+        return Number.isFinite(halaman) && halaman > 0
+            ? halaman
+            : 1;
+    }
+
+    function resetHalamanURL() {
+        const url = new URL(window.location.href);
+
+        url.searchParams.delete('page');
+
+        window.history.replaceState({}, '', url.toString());
+    }
+
+    function buatLinkHalaman(halaman, label, opsi = {}) {
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('page', halaman);
+
+        const kelas = [
+            'log-pagination-link',
+            opsi.active ? 'active' : '',
+            opsi.disabled ? 'disabled' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+            <a
+                href="${escapeHTML(url.toString())}"
+                class="${kelas}"
+                ${opsi.active ? 'aria-current="page"' : ''}
+                ${opsi.disabled ? 'aria-disabled="true" tabindex="-1"' : ''}
+            >
+                ${label}
+            </a>
+        `;
+    }
+
+    function renderPagination(totalData, totalHalaman, halamanAktif) {
+        const container = el('logPagination');
+
+        if (
+            totalData <= JUMLAH_PER_HALAMAN ||
+            totalHalaman <= 1
+        ) {
+            container.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+
+        html += buatLinkHalaman(
+            Math.max(1, halamanAktif - 1),
+            '<i class="bi bi-chevron-left"></i>',
+            {disabled: halamanAktif === 1}
+        );
+
+        for (let i = 1; i <= totalHalaman; i++) {
+            html += buatLinkHalaman(
+                i,
+                i,
+                {active: i === halamanAktif}
+            );
+        }
+
+        html += buatLinkHalaman(
+            Math.min(totalHalaman, halamanAktif + 1),
+            '<i class="bi bi-chevron-right"></i>',
+            {disabled: halamanAktif === totalHalaman}
+        );
+
+        container.innerHTML = html;
+    }
+
+    // ==================== FILTER DATA ====================
+
     function cariLog() {
         filterAktif = {
             kata: el('logSearch').value.toLowerCase().trim(),
@@ -741,58 +955,123 @@
             tanggal: el('logFilterTanggal').value
         };
 
+        // Pencarian baru selalu dimulai dari halaman pertama.
+        resetHalamanURL();
+
+        // Simpan filter yang diterapkan.
+        window.adminStayOnPage?.saveAppliedState?.();
+
         filterLog();
     }
 
     function filterLog() {
         const {kata, instansi, aktivitas, tanggal} = filterAktif;
 
-        hasilFilter = semuaLog.filter(x =>
-            (
-                String(x.username).toLowerCase().includes(kata) ||
-                String(x.ip).toLowerCase().includes(kata)
-            ) &&
-            (!instansi || x.instansi === instansi) &&
-            (!aktivitas || x.aktivitas === aktivitas) &&
-            (!tanggal || x.tanggal === tanggal)
-        );
+        hasilFilter = semuaLog.filter(x => {
+            const username = String(x.username ?? '').toLowerCase();
+            const ip = String(ambilIP(x) ?? '').toLowerCase();
+
+            return (
+                (
+                    username.includes(kata) ||
+                    ip.includes(kata)
+                ) &&
+                (!instansi || x.instansi === instansi) &&
+                (!aktivitas || x.aktivitas === aktivitas) &&
+                (!tanggal || x.tanggal === tanggal)
+            );
+        });
+
+        // Perbarui statistik berdasarkan seluruh hasil filter.
+        isiStatistik(hasilFilter);
 
         tampilkanTabel();
     }
 
-    function tampilkanTabel() {
-        el('logResultInfo').textContent =
-            `Menampilkan ${hasilFilter.length} dari ${semuaLog.length} aktivitas`;
+    // ==================== TAMPILKAN TABEL ====================
 
-        if (!hasilFilter.length) {
+    function tampilkanTabel() {
+        const totalData = hasilFilter.length;
+
+        if (!totalData) {
+            const databaseKosong = semuaLog.length === 0;
+
+            const judulKosong = databaseKosong
+                ? 'Belum ada riwayat aktivitas'
+                : 'Data log tidak ditemukan';
+
+            const keteranganKosong = databaseKosong
+                ? 'Belum ada catatan aktivitas pengguna yang tersimpan dalam sistem.'
+                : 'Coba ubah kata pencarian atau filter yang digunakan.';
+
             body.innerHTML = `
                 <tr>
                     <td colspan="8">
                         <div class="log-empty-content">
-                            <i class="bi bi-search"></i>
-                            <strong>Data log tidak ditemukan</strong>
-                            <span>Coba ubah kata pencarian atau filter yang digunakan.</span>
+                            <i class="bi ${databaseKosong ? 'bi-clock-history' : 'bi-search'}"></i>
+                            <strong>${judulKosong}</strong>
+                            <span>${keteranganKosong}</span>
                         </div>
                     </td>
                 </tr>
             `;
+
+            el('logResultInfo').textContent =
+                'Menampilkan 0 dari 0 aktivitas';
+
+            el('logPagination').innerHTML = '';
             return;
         }
 
-        body.innerHTML = hasilFilter.map((x, i) => {
+        const totalHalaman = Math.ceil(
+            totalData / JUMLAH_PER_HALAMAN
+        );
+
+        let halamanAktif = halamanDariURL();
+
+        if (halamanAktif > totalHalaman) {
+            halamanAktif = totalHalaman;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('page', halamanAktif);
+
+            window.history.replaceState({}, '', url.toString());
+        }
+
+        const indeksAwal = (halamanAktif - 1) * JUMLAH_PER_HALAMAN;
+
+        const indeksAkhir = Math.min(
+            indeksAwal + JUMLAH_PER_HALAMAN,
+            totalData
+        );
+
+        const dataHalaman = hasilFilter.slice(
+            indeksAwal,
+            indeksAkhir
+        );
+
+        el('logResultInfo').textContent =
+            `Menampilkan ${indeksAwal + 1}–${indeksAkhir} dari ${totalData} aktivitas`;
+
+        body.innerHTML = dataHalaman.map((x, i) => {
             const cls = x.aktivitas === 'Logout'
                 ? 'logout'
                 : (x.aktivitas === 'Login Gagal' ? 'failed' : 'login');
 
             const ikon = cls === 'logout'
                 ? 'bi-box-arrow-right'
-                : (cls === 'failed' ? 'bi-shield-exclamation' : 'bi-box-arrow-in-right');
+                : (cls === 'failed'
+                    ? 'bi-shield-exclamation'
+                    : 'bi-box-arrow-in-right');
 
             const nama = String(x.username || '-');
+            const ip = ambilIP(x);
+
+            const nomorUrut = indeksAwal + i + 1;
 
             return `
                 <tr>
-                    <td>${i + 1}</td>
+                    <td>${nomorUrut}</td>
                     <td>
                         <div class="log-user">
                             <div class="log-user-avatar">
@@ -814,11 +1093,15 @@
                         </span>
                     </td>
                     <td>
-                        <span class="log-time-main">${escapeHTML(x.waktu)} WIB</span>
-                        <span class="log-time-sub">${escapeHTML(formatTanggal(x.tanggal))}</span>
+                        <span class="log-time-main">
+                            ${escapeHTML(x.waktu)} WIB
+                        </span>
+                        <span class="log-time-sub">
+                            ${escapeHTML(formatTanggal(x.tanggal))}
+                        </span>
                     </td>
                     <td>
-                        <span class="log-ip-address">${escapeHTML(x.ip)}</span>
+                        <span class="log-ip-address">${escapeHTML(ip)}</span>
                     </td>
                     <td>${escapeHTML(x.perangkat)}</td>
                     <td>
@@ -835,9 +1118,16 @@
                 </tr>
             `;
         }).join('');
+
+        renderPagination(
+            totalData,
+            totalHalaman,
+            halamanAktif
+        );
     }
 
-    // Mengambil riwayat asli dari API admin.
+    // ==================== AMBIL DATA API ====================
+
     async function muatLog() {
         try {
             const res = await fetch(endpoint, {
@@ -866,8 +1156,46 @@
 
             semuaLog = json.data;
 
-            isiStatistik();
             isiInstansi();
+
+            const stay = window.adminStayOnPage;
+
+            stay?.restoreField('logFilterInstansi', 'draft');
+
+            if (stay?.hasAppliedState()) {
+                filterAktif = {
+                    kata: String(
+                        stay.getValue('logSearch', 'applied') ?? ''
+                    ).toLowerCase().trim(),
+
+                    instansi: String(
+                        stay.getValue('logFilterInstansi', 'applied') ?? ''
+                    ),
+
+                    aktivitas: String(
+                        stay.getValue('logFilterAktivitas', 'applied') ?? ''
+                    ),
+
+                    tanggal: String(
+                        stay.getValue('logFilterTanggal', 'applied') || tanggalHariIni
+                    )
+                };
+            } else {
+                // Default awal halaman: aktivitas hari ini.
+                filterAktif = {
+                    kata: '',
+                    instansi: '',
+                    aktivitas: '',
+                    tanggal: tanggalHariIni
+                };
+            }
+
+            // Isi nilai filter sesuai filter yang diterapkan.
+            el('logSearch').value = filterAktif.kata;
+            el('logFilterInstansi').value = filterAktif.instansi;
+            el('logFilterAktivitas').value = filterAktif.aktivitas;
+            el('logFilterTanggal').value = filterAktif.tanggal;
+
             filterLog();
 
         } catch (error) {
@@ -886,20 +1214,24 @@
             `;
 
             el('logResultInfo').textContent = 'Gagal memuat data';
+            el('logPagination').innerHTML = '';
+
+            isiStatistik([]);
         }
     }
 
-    // Terapkan filter melalui tombol Cari Data.
+    // ==================== EVENT FILTER ====================
+
     el('logSearchBtn').addEventListener('click', cariLog);
 
-    // Enter pada kolom pencarian juga menjalankan pencarian.
     el('logSearch').addEventListener('keydown', event => {
         if (event.key === 'Enter') {
             cariLog();
         }
     });
 
-    // Detail aktivitas.
+    // ==================== DETAIL AKTIVITAS ====================
+
     body.addEventListener('click', event => {
         const btn = event.target.closest('[data-log-id]');
 
@@ -911,12 +1243,14 @@
 
         if (!log) return;
 
+        const ip = ambilIP(log);
+
         const data = {
             Username: log.username,
             Instansi: log.instansi,
             Aktivitas: log.aktivitas,
             Waktu: `${formatTanggal(log.tanggal)}, ${log.waktu} WIB`,
-            IP: log.ip,
+            IP: ip,
             Perangkat: log.perangkat,
             Status: log.status,
             Logout: log.aktivitas === 'Logout'
@@ -933,7 +1267,11 @@
             .show();
     });
 
+    // ==================== INISIALISASI ====================
+
     muatLog();
+
 })();
 </script>
+
 <?= $this->endSection() ?>

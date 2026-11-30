@@ -702,7 +702,7 @@
             <div class="brand">
 
                 <div class="brand-logo">
-                    <img src="<?= base_url('assets/images/logokota.png') ?>" alt="logokota">
+                    <img src="<?= base_url('assets/logokota.png') ?>" alt="logokota">
                 </div>
 
                 <div class="brand-text">
@@ -972,6 +972,302 @@
         });
 
     </script>
+
+    <script>
+        
+    // =====================================================
+    // STAY ON PAGE - PENYIMPANAN FILTER ADMIN
+    // =====================================================
+ 
+    (function () {
+        'use strict';
+
+        const storagePrefix = 'adminPageState_';
+        const pageKey = storagePrefix + window.location.pathname;
+        const searchKey = pageKey + '_search';
+
+        let skipSearchSave = false;
+
+        // Refresh sengaja menghapus seluruh state filter halaman admin
+        // dan mengembalikan URL ke halaman tanpa parameter filter.
+        const navigation = performance.getEntriesByType('navigation')[0];
+
+        if (navigation && navigation.type === 'reload') {
+
+            // Hapus seluruh state Stay on Page.
+            Object.keys(sessionStorage).forEach(function (key) {
+                if (key.startsWith(storagePrefix)) {
+                    sessionStorage.removeItem(key);
+                }
+            });
+
+            // Hapus parameter GET agar filter kembali ke nilai default.
+            if (window.location.search) {
+                window.location.replace(
+                    window.location.pathname + window.location.hash
+                );
+                return;
+            }
+        }
+
+        function readState(type) {
+            try {
+                const raw = sessionStorage.getItem(pageKey + '_' + type);
+                return raw ? JSON.parse(raw) : null;
+            } catch (error) {
+                sessionStorage.removeItem(pageKey + '_' + type);
+                return null;
+            }
+        }
+
+        function getFilterFields() {
+            const content = document.querySelector('.content');
+            if (!content) return [];
+
+            const elements = content.querySelectorAll(
+                'input:not(.status-switch), select, textarea'
+            );
+            const fields = [];
+            let index = 0;
+
+            elements.forEach(function (element) {
+                const type = (element.type || '').toLowerCase();
+
+                if (
+                    element.closest('.modal') ||
+                    ['hidden', 'password', 'file', 'submit', 'button', 'reset'].includes(type) ||
+                    element.disabled
+                ) return;
+
+                const key = element.id
+                    ? 'id_' + element.id
+                    : element.name
+                        ? 'name_' + element.name + '_' + index
+                        : 'field_' + index;
+
+                fields.push({ element, key });
+                index++;
+            });
+
+            return fields;
+        }
+
+        function getState() {
+            const state = {};
+
+            getFilterFields().forEach(function (field) {
+                const element = field.element;
+                const type = (element.type || '').toLowerCase();
+
+                if (type === 'checkbox' || type === 'radio') {
+                    state[field.key] = { checked: element.checked };
+                } else if (element.multiple) {
+                    state[field.key] = {
+                        value: Array.from(element.selectedOptions).map(option => option.value)
+                    };
+                } else {
+                    state[field.key] = { value: element.value };
+                }
+            });
+
+            return state;
+        }
+
+        // Pemulihan nilai dilakukan tanpa dispatch input/change agar tidak memicu
+        // aksi lain seperti popup konfirmasi perubahan status instansi.
+        function setFieldValue(element, saved) {
+            if (!element || !saved) return;
+
+            const type = (element.type || '').toLowerCase();
+
+            if (type === 'checkbox' || type === 'radio') {
+                element.checked = Boolean(saved.checked);
+            } else if (element.multiple) {
+                const values = Array.isArray(saved.value) ? saved.value : [];
+
+                Array.from(element.options).forEach(option => {
+                    option.selected = values.includes(option.value);
+                });
+            } else {
+                const value = saved.value == null ? '' : String(saved.value);
+
+                // Jangan memaksa value yang belum tersedia pada select dinamis.
+                if (
+                    element.tagName === 'SELECT' &&
+                    value &&
+                    !Array.from(element.options).some(option => option.value === value)
+                ) return;
+
+                element.value = value;
+            }
+        }
+
+        function restoreState(state) {
+            if (!state) return;
+
+            getFilterFields().forEach(function (field) {
+                setFieldValue(field.element, state[field.key]);
+            });
+        }
+
+        function saveDraft() {
+            sessionStorage.setItem(
+                pageKey + '_draft',
+                JSON.stringify(getState())
+            );
+        }
+
+        // Simpan URL terakhir agar filter dan pagination ikut dipulihkan.
+        function saveSearchState() {
+            if (skipSearchSave) return;
+
+            sessionStorage.setItem(searchKey, window.location.search);
+        }
+
+        // API kecil untuk halaman yang memerlukan pemulihan setelah data API selesai dimuat.
+        window.adminStayOnPage = {
+            hasAppliedState: function () {
+                return readState('applied') !== null;
+            },
+
+            getValue: function (id, type = 'applied') {
+                const state = readState(type);
+                const saved = state && state['id_' + id];
+
+                if (!saved) return undefined;
+
+                if (Object.prototype.hasOwnProperty.call(saved, 'checked')) {
+                    return saved.checked;
+                }
+
+                return saved.value;
+            },
+
+            restoreField: function (id, type = 'draft') {
+                const state = readState(type);
+                const saved = state && state['id_' + id];
+
+                setFieldValue(document.getElementById(id), saved);
+            }
+        };
+
+        // Form yang dikirim menyimpan kondisi sebagai filter yang diterapkan.
+        document.addEventListener('submit', function (event) {
+            if (!event.target.closest('.content')) return;
+
+            sessionStorage.setItem(
+                pageKey + '_applied',
+                JSON.stringify(getState())
+            );
+
+            // Pengiriman form GET dianggap sebagai penerapan filter baru.
+            // Jangan menyimpan URL lama ketika halaman sedang berpindah.
+            if ((event.target.method || '').toLowerCase() === 'get') {
+                skipSearchSave = true;
+            }
+        }, true);
+
+        // Tombol Cari Data / Terapkan Filter menyimpan snapshot applied.
+        document.addEventListener('click', function (event) {
+            const button = event.target.closest(
+                '.content button, .content input[type="submit"], .content input[type="button"]'
+            );
+
+            if (!button) return;
+
+            const label = (
+                button.innerText ||
+                button.value ||
+                button.getAttribute('aria-label') ||
+                ''
+            ).trim();
+
+            if (/cari|terapkan filter|filter data|tampilkan/i.test(label)) {
+                const form = button.closest('form');
+
+                if (!form || (form.method || '').toLowerCase() !== 'get') {
+                    sessionStorage.setItem(
+                        pageKey + '_applied',
+                        JSON.stringify(getState())
+                    );
+                }
+            }
+        }, true);
+
+        document.addEventListener('input', function (event) {
+            if (
+                event.target.closest('.content') &&
+                !event.target.closest('.modal')
+            ) {
+                saveDraft();
+            }
+        });
+
+        document.addEventListener('change', function (event) {
+            if (
+                event.target.closest('.content') &&
+                !event.target.closest('.modal')
+            ) {
+                saveDraft();
+            }
+        });
+
+        window.addEventListener('pagehide', function () {
+            saveDraft();
+            saveSearchState();
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Pulihkan URL terakhir jika halaman dibuka kembali tanpa parameter GET.
+            const savedSearch = sessionStorage.getItem(searchKey);
+
+            if (!window.location.search && savedSearch) {
+                window.location.replace(
+                    window.location.pathname + savedSearch + window.location.hash
+                );
+                return;
+            }
+
+            // Jika URL sudah memiliki parameter, simpan sebagai kondisi terbaru.
+            if (window.location.search) {
+                sessionStorage.setItem(searchKey, window.location.search);
+            }
+
+            const applied = readState('applied');
+            const draft = readState('draft');
+
+            // Pulihkan applied dahulu untuk form GET, kemudian draft untuk tampilan kontrol.
+            if (applied) restoreState(applied);
+
+            const getForm = Array.from(
+                document.querySelectorAll('.content form')
+            ).find(
+                form => (form.method || '').toLowerCase() === 'get'
+            );
+
+            if (applied && getForm) {
+                const formData = new FormData(getForm);
+                const params = new URLSearchParams();
+
+                formData.forEach((value, key) => params.set(key, value));
+
+                // Abaikan parameter pagination saat membandingkan filter.
+                const currentParams = new URLSearchParams(window.location.search);
+                currentParams.delete('page');
+
+                if (params.toString() !== currentParams.toString()) {
+                    getForm.requestSubmit();
+                    return;
+                }
+            }
+
+            if (draft) restoreState(draft);
+        });
+    })();
+
+    </script>
+
     <?= $this->renderSection('scripts') ?>
 </body>
 </html>

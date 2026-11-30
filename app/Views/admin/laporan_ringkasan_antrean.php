@@ -64,7 +64,7 @@
 
     .filter-grid {
         display: grid;
-        grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(150px, 1fr) minmax(150px, 0.9fr);
+        grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) minmax(110px, 0.55fr);
         gap: 12px;
         align-items: end;
     }
@@ -97,12 +97,12 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        min-width: 150px;
+        min-width: 0;
     }
 
     .filter-actions .btn-filter {
         width: 100%;
-        min-width: 150px;
+        min-width: 0;
     }
 
     .btn-filter,
@@ -139,7 +139,7 @@
     }
 
     .btn-export:hover {
-        background:rgb(52, 116, 57);
+        background: rgb(52, 116, 57);
         color: #fff;
     }
 
@@ -255,7 +255,7 @@
         align-items: center;
         justify-content: center;
         border-radius: 6px;
-        background:rgb(43, 99, 47);
+        background: rgb(43, 99, 47);
         color: #fff;
         border: none;
         cursor: pointer;
@@ -266,24 +266,108 @@
     }
 
     .btn-detail:hover {
-        background:rgb(71, 162, 77);
+        background: rgb(71, 162, 77);
         color: #fff;
     }
 
+    /* EMPTY STATE */
     .empty-row {
+        padding: 35px 20px !important;
         text-align: center;
-        padding: 35px 15px !important;
-        color: var(--muted) !important;
+        border-bottom: none !important;
+    }
+
+    .empty-content i {
+        display: block;
+        color: #b4beca;
+        font-size: 30px;
+        margin-bottom: 9px;
+    }
+
+    .empty-content strong {
+        display: block;
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .empty-content span {
+        display: block;
+        color: #98a2b3;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    /* TABLE FOOTER */
+    .table-footer {
+        padding: 13px 17px;
+        border-top: 1px solid var(--border);
+        color: #98a2b3;
+        font-size: 11px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    /* PAGINATION */
+    .pagination-wrapper {
+        padding: 13px 17px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .pagination-link {
+        min-width: 31px;
+        height: 31px;
+        padding: 0 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e2e7ed;
+        border-radius: 6px;
+        color: #475467;
+        background: #fff;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        transition: all .15s ease;
+    }
+
+    .pagination-link:hover {
+        background: #f3f6fa;
+        border-color: #cbd5e1;
+        color: var(--navy);
+    }
+
+    .pagination-link.active {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+        cursor: default;
+    }
+
+    .pagination-link.disabled {
+        color: #c0c7d0;
+        background: #f8f9fb;
+        border-color: #edf0f3;
+        pointer-events: none;
+        cursor: default;
+    }
+
+    .pagination-ellipsis {
+        min-width: 22px;
+        text-align: center;
+        color: #98a2b3;
+        font-size: 11px;
     }
 
     /* RESPONSIVE */
     @media (max-width: 1250px) {
         .filter-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .filter-actions .btn-filter {
-            min-width: 0;
         }
 
         .filter-actions {
@@ -331,6 +415,14 @@
             align-items: flex-start;
             flex-direction: column;
         }
+
+        .table-footer {
+            flex-direction: column;
+        }
+
+        .pagination-wrapper {
+            justify-content: center;
+        }
     }
 </style>
 <?= $this->endSection() ?>
@@ -352,6 +444,90 @@
 
 
 <?= $this->section('content') ?>
+
+<?php
+/*
+ * Kelompokkan ringkasan berdasarkan instansi.
+ * Struktur dan perhitungan data tetap mengikuti controller.
+ */
+$ringkasanPerInstansi = [];
+$totalAntreanLaporan = 0;
+
+foreach (($ringkasan ?? []) as $row) {
+    $key = (string) ($row['instansi_id'] ?? '');
+
+    if (!isset($ringkasanPerInstansi[$key])) {
+        $ringkasanPerInstansi[$key] = [
+            'instansi_id'   => $row['instansi_id'] ?? '',
+            'nama_instansi' => $row['nama_instansi'] ?? 'Instansi',
+            'total'         => 0,
+            'layanan'       => [],
+        ];
+    }
+
+    // Gunakan alias yang dikirim oleh controller.
+    $jumlah = (int) ($row['total_riwayat'] ?? 0);
+
+    $ringkasanPerInstansi[$key]['total'] += $jumlah;
+    $totalAntreanLaporan += $jumlah;
+
+    $ringkasanPerInstansi[$key]['layanan'][] = [
+        'nama_layanan' => $row['nama_layanan'] ?? 'Layanan tidak diketahui',
+        'jumlah_antrean' => $jumlah,
+    ];
+}
+
+$totalInstansiDitampilkan = count($ringkasanPerInstansi);
+
+/*
+ * PAGINATION
+ * Pagination dihitung berdasarkan jumlah instansi,
+ * sehingga seluruh layanan milik satu instansi tetap satu kelompok.
+ */
+$batasData = 10;
+$totalHalaman = (int) ceil($totalInstansiDitampilkan / $batasData);
+
+$halamanAktif = max(
+    1,
+    (int) (service('request')->getGet('page') ?? 1)
+);
+
+if ($totalHalaman > 0) {
+    $halamanAktif = min($halamanAktif, $totalHalaman);
+}
+
+$offset = ($halamanAktif - 1) * $batasData;
+
+$ringkasanPerInstansiHalaman = array_slice(
+    $ringkasanPerInstansi,
+    $offset,
+    $batasData,
+    true
+);
+
+$nomorMulai = $totalInstansiDitampilkan > 0 ? $offset + 1 : 0;
+$nomorSelesai = min(
+    $offset + $batasData,
+    $totalInstansiDitampilkan
+);
+
+/*
+ * Siapkan parameter URL pagination.
+ * Filter tetap dibawa, tetapi parameter page diganti sesuai halaman tujuan.
+ */
+$parameterPagination = service('request')->getGet();
+unset($parameterPagination['page']);
+
+/*
+ * Periksa apakah pengguna benar-benar menerapkan filter.
+ */
+$requestFilter = service('request')->getGet();
+
+$filterDigunakan =
+    !empty($requestFilter['tanggal_mulai']) ||
+    !empty($requestFilter['tanggal_selesai']) ||
+    !empty($requestFilter['instansi']);
+?>
 
 <!-- FILTER -->
 <div class="filter-box">
@@ -393,6 +569,7 @@
                 <label for="instansi">Instansi</label>
                 <select id="instansi" name="instansi" class="form-select">
                     <option value="">Semua Instansi</option>
+
                     <?php foreach (($daftarInstansi ?? []) as $item): ?>
                         <option
                             value="<?= esc($item['id']) ?>"
@@ -423,7 +600,7 @@
         <div>
             <div class="table-toolbar-title">Ringkasan Riwayat Layanan</div>
             <div class="table-toolbar-info">
-                Jumlah riwayat layanan per instansi dan layanan
+                Rekap jumlah antrean selesai berdasarkan instansi dan layanan
             </div>
         </div>
 
@@ -451,47 +628,44 @@
             </thead>
 
             <tbody>
-                
-                <?php
-                    $ringkasanPerInstansi = [];
-                    $totalAntreanLaporan = 0;
-
-                    foreach (($ringkasan ?? []) as $row) {
-                        $key = (string) ($row['instansi_id'] ?? '');
-
-                        if (!isset($ringkasanPerInstansi[$key])) {
-                            $ringkasanPerInstansi[$key] = [
-                                'instansi_id'   => $row['instansi_id'] ?? '',
-                                'nama_instansi' => $row['nama_instansi'] ?? 'Instansi',
-                                'total'         => 0,
-                                'layanan'       => [],
-                            ];
-                        }
-
-                        // Gunakan alias yang dikirim oleh controller.
-                        $jumlah = (int) ($row['total_riwayat'] ?? 0);
-
-                        $ringkasanPerInstansi[$key]['total'] += $jumlah;
-                        $totalAntreanLaporan += $jumlah;
-
-                        $ringkasanPerInstansi[$key]['layanan'][] = [
-                            'nama_layanan' => $row['nama_layanan'] ?? 'Layanan tidak diketahui',
-                            'jumlah_antrean' => $jumlah,
-                        ];
-                    }
-                ?>
 
                 <?php if (empty($ringkasanPerInstansi)): ?>
                     <tr>
                         <td colspan="3" class="empty-row">
-                            Tidak ada data riwayat layanan untuk filter yang dipilih.
+                            <div class="empty-content">
+                                <i class="bi bi-calendar2-x"></i>
+
+                                <?php if ($filterDigunakan): ?>
+                                    <strong>
+                                        Data ringkasan antrean tidak ditemukan
+                                    </strong>
+                                    <span>
+                                        Tidak ada riwayat antrean selesai yang sesuai
+                                        dengan periode dan instansi yang dipilih.
+                                    </span>
+                                <?php else: ?>
+                                    <strong>
+                                        Belum ada data ringkasan antrean
+                                    </strong>
+                                    <span>
+                                        Data riwayat antrean selesai belum tersedia
+                                        untuk ditampilkan dalam laporan.
+                                    </span>
+                                <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
+
                 <?php else: ?>
-                    <?php foreach ($ringkasanPerInstansi as $instansi): ?>
+
+                    <?php foreach ($ringkasanPerInstansiHalaman as $instansi): ?>
                         <tr class="instansi-row">
                             <td><?= esc($instansi['nama_instansi']) ?></td>
-                            <td><?= number_format($instansi['total'], 0, ',', '.') ?></td>
+
+                            <td>
+                                <?= number_format($instansi['total'], 0, ',', '.') ?>
+                            </td>
+
                             <td>
                                 <button
                                     type="button"
@@ -512,23 +686,157 @@
                                 <td class="service-name">
                                     – <?= esc($layanan['nama_layanan'] ?: 'Layanan tidak diketahui') ?>
                                 </td>
-                                <td><?= number_format($layanan['jumlah_antrean'], 0, ',', '.') ?></td>
+
+                                <td>
+                                    <?= number_format($layanan['jumlah_antrean'], 0, ',', '.') ?>
+                                </td>
+
                                 <td></td>
                             </tr>
                         <?php endforeach; ?>
+
                     <?php endforeach; ?>
+
                 <?php endif; ?>
             </tbody>
 
-            <tfoot>
-                <tr class="total-row">
-                    <td>TOTAL</td>
-                    <td><?= number_format($totalAntreanLaporan, 0, ',', '.') ?></td>
-                    <td></td>
-                </tr>
-            </tfoot>
+            <?php if (!empty($ringkasanPerInstansi)): ?>
+                <tfoot>
+                    <tr class="total-row">
+                        <td>TOTAL</td>
+                        <td>
+                            <?= number_format($totalAntreanLaporan, 0, ',', '.') ?>
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            <?php endif; ?>
+
         </table>
     </div>
+
+    <!-- FOOTNOTE TABEL -->
+    <div class="table-footer">
+        <span>
+            Menampilkan
+            <?= number_format($nomorMulai, 0, ',', '.') ?>–<?= number_format($nomorSelesai, 0, ',', '.') ?>
+            dari <?= number_format($totalInstansiDitampilkan, 0, ',', '.') ?> instansi
+        </span>
+
+        <span>
+            Total <?= number_format($totalAntreanLaporan, 0, ',', '.') ?>
+            antrean selesai berdasarkan riwayat layanan
+        </span>
+    </div>
+
+    <!-- PAGINATION -->
+    <?php if ($totalInstansiDitampilkan > $batasData): ?>
+        <?php
+        $daftarHalaman = [];
+
+        // Halaman pertama.
+        $daftarHalaman[] = 1;
+
+        // Halaman di sekitar halaman aktif.
+        for (
+            $i = max(2, $halamanAktif - 1);
+            $i <= min($totalHalaman - 1, $halamanAktif + 1);
+            $i++
+        ) {
+            $daftarHalaman[] = $i;
+        }
+
+        // Halaman terakhir.
+        if ($totalHalaman > 1) {
+            $daftarHalaman[] = $totalHalaman;
+        }
+
+        $daftarHalaman = array_values(array_unique($daftarHalaman));
+        sort($daftarHalaman);
+
+        $halamanSebelumnya = $halamanAktif - 1;
+        $halamanBerikutnya = $halamanAktif + 1;
+        ?>
+
+        <div class="pagination-wrapper">
+
+            <!-- PREVIOUS -->
+            <?php if ($halamanAktif > 1): ?>
+                <?php
+                $urlSebelumnya = site_url('admin/laporan-ringkasan-antrean')
+                    . '?' . http_build_query(array_merge(
+                        $parameterPagination,
+                        ['page' => $halamanSebelumnya]
+                    ));
+                ?>
+
+                <a href="<?= esc($urlSebelumnya) ?>" class="pagination-link">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            <?php else: ?>
+                <span class="pagination-link disabled">
+                    <i class="bi bi-chevron-left"></i>
+                </span>
+            <?php endif; ?>
+
+            <!-- NOMOR HALAMAN -->
+            <?php
+            $halamanTerakhirDitampilkan = 0;
+
+            foreach ($daftarHalaman as $nomorHalaman):
+                if (
+                    $halamanTerakhirDitampilkan > 0 &&
+                    $nomorHalaman - $halamanTerakhirDitampilkan > 1
+                ):
+            ?>
+                    <span class="pagination-ellipsis">...</span>
+                <?php endif; ?>
+
+                <?php if ($nomorHalaman === $halamanAktif): ?>
+                    <span class="pagination-link active">
+                        <?= $nomorHalaman ?>
+                    </span>
+                <?php else: ?>
+                    <?php
+                    $urlHalaman = site_url('admin/laporan-ringkasan-antrean')
+                        . '?' . http_build_query(array_merge(
+                            $parameterPagination,
+                            ['page' => $nomorHalaman]
+                        ));
+                    ?>
+
+                    <a href="<?= esc($urlHalaman) ?>" class="pagination-link">
+                        <?= $nomorHalaman ?>
+                    </a>
+                <?php endif; ?>
+
+                <?php
+                $halamanTerakhirDitampilkan = $nomorHalaman;
+            endforeach;
+            ?>
+
+            <!-- NEXT -->
+            <?php if ($halamanAktif < $totalHalaman): ?>
+                <?php
+                $urlBerikutnya = site_url('admin/laporan-ringkasan-antrean')
+                    . '?' . http_build_query(array_merge(
+                        $parameterPagination,
+                        ['page' => $halamanBerikutnya]
+                    ));
+                ?>
+
+                <a href="<?= esc($urlBerikutnya) ?>" class="pagination-link">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            <?php else: ?>
+                <span class="pagination-link disabled">
+                    <i class="bi bi-chevron-right"></i>
+                </span>
+            <?php endif; ?>
+
+        </div>
+    <?php endif; ?>
+
 </div>
 
 <?= $this->endSection() ?>
@@ -542,6 +850,7 @@ function toggleDetail(className, button) {
     });
 
     const expanded = button.getAttribute('aria-expanded') === 'true';
+
     button.setAttribute('aria-expanded', String(!expanded));
     button.textContent = expanded ? 'Lihat Detail' : 'Tutup Detail';
 }
@@ -551,6 +860,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const mulai = document.getElementById('tanggalMulai');
     const selesai = document.getElementById('tanggalSelesai');
 
+    // Validasi tanggal sebelum filter diterapkan.
     if (form && mulai && selesai) {
         form.addEventListener('submit', function (event) {
             if (mulai.value && selesai.value && mulai.value > selesai.value) {
@@ -559,7 +869,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-
 });
 </script>
 <?= $this->endSection() ?>

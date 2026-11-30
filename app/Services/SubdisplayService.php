@@ -110,7 +110,6 @@ class SubdisplayService
                 'i.id = rl.instansi_id'
             )
             ->where('a.tanggal_antrean', $tanggal)
-            ->where('i.grup_id', $grupId)
             ->orderBy('rl.id', 'DESC')
             ->get()
             ->getResultArray();
@@ -155,7 +154,6 @@ class SubdisplayService
                 'i.id = rl.instansi_id'
             )
             ->where('a.tanggal_antrean', $tanggal)
-            ->where('i.grup_id', $grupId)
             ->where('rp.aksi', 'PANGGIL')
             ->get()
             ->getResultArray();
@@ -198,10 +196,7 @@ class SubdisplayService
         foreach ($terakhir as $row) {
             $instansiId = (int) $row['instansi_id'];
 
-            // Pastikan antrean hanya berasal dari Grup terpilih.
-            if (!isset($ringkasan[$instansiId])) {
-                continue;
-            }
+            // Ringkasan hanya untuk instansi Grup terpilih.
 
             $status = strtoupper(trim(
                 (string) $row['status_layanan']
@@ -222,14 +217,12 @@ class SubdisplayService
                 && !$sudahDipanggil
             );
 
-            $ringkasan[$instansiId]['total']++;
+            if (isset($ringkasan[$instansiId])) {
+                $ringkasan[$instansiId]['total']++;
 
-            if ($menunggu) {
-                $ringkasan[$instansiId]['menunggu']++;
-            }
-
-            if (!$menunggu) {
-                continue;
+                if ($menunggu) {
+                    $ringkasan[$instansiId]['menunggu']++;
+                }
             }
 
             $waktu = $row['waktu_masuk']

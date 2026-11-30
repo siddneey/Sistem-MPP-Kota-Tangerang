@@ -133,12 +133,27 @@
     width: 100%;
     height: 39px;
     padding: 0 10px;
-    border: 1px solid var(--border);
+    border: 1px solid #dfe4ea;
     border-radius: 7px;
     background: #fff;
     color: var(--text);
     outline: none;
-    font-size: 12px;
+    font-size: 12.5px;
+}
+
+.absensi-filter-control.form-select {
+    width: 100%;
+    height: 39px;
+    padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+    color: #475467;
+    background-color: #fff;
+    background-image: var(--bs-form-select-bg-img);
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
 }
 
 .absensi-filter-control:focus {
@@ -215,7 +230,7 @@
 }
 
 .absensi-btn-export:hover {
-    background:rgb(52, 116, 57);
+    background: rgb(52, 116, 57);
     color: #fff;
 }
 
@@ -250,7 +265,6 @@
     text-align: center;
 }
 
-/* Username dan instansi tetap rata kiri */
 .absensi-table td.text-left {
     text-align: left;
 }
@@ -376,6 +390,55 @@
 }
 
 
+/* ==================== PAGINATION ==================== */
+
+.absensi-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 17px;
+    border-top: 1px solid var(--border);
+}
+
+.absensi-pagination-link {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dfe4ea;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.absensi-pagination-link:hover {
+    background: #f1f4f8;
+    border-color: #cbd5e1;
+    color: var(--navy);
+}
+
+.absensi-pagination-link.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.absensi-pagination-link.disabled {
+    color: #b8c0cc;
+    background: #f8f9fa;
+    border-color: #e8ebef;
+    pointer-events: none;
+}
+
+
 /* ==================== MODAL DETAIL ==================== */
 
 #absensiDetailModal .modal-content {
@@ -463,6 +526,10 @@
     .absensi-table-footer {
         flex-direction: column;
     }
+
+    .absensi-pagination {
+        justify-content: center;
+    }
 }
 
 </style>
@@ -480,6 +547,83 @@ $queryExport = http_build_query([
 ]);
 
 $totalData = count($absensi);
+
+$jumlahPerHalaman = 10;
+
+$totalHalaman = (int) ceil(
+    $totalData / $jumlahPerHalaman
+);
+
+$halamanAktif = max(
+    1,
+    (int) (service('request')->getGet('page') ?? 1)
+);
+
+if ($totalHalaman > 0) {
+    $halamanAktif = min(
+        $halamanAktif,
+        $totalHalaman
+    );
+} else {
+    $halamanAktif = 1;
+}
+
+$indeksAwal = ($halamanAktif - 1) * $jumlahPerHalaman;
+
+$indeksAkhir = min(
+    $indeksAwal + $jumlahPerHalaman,
+    $totalData
+);
+
+$absensiHalaman = array_slice(
+    $absensi,
+    $indeksAwal,
+    $jumlahPerHalaman
+);
+
+$queryPagination = [
+    'keyword'  => $filterKeyword,
+    'instansi' => $filterInstansi,
+    'status'   => $filterStatus,
+    'tanggal'  => $filterTanggal,
+];
+
+$buatUrlHalaman = static function (int $halaman) use ($queryPagination): string {
+    return site_url('admin/absensi-petugas') . '?' . http_build_query(
+        array_merge(
+            $queryPagination,
+            ['page' => $halaman]
+        )
+    );
+};
+
+$buatLinkPagination = static function (
+    int $halaman,
+    string $label,
+    bool $aktif = false,
+    bool $nonaktif = false
+) use ($buatUrlHalaman): string {
+
+    $kelas = 'absensi-pagination-link';
+
+    if ($aktif) {
+        $kelas .= ' active';
+    }
+
+    if ($nonaktif) {
+        $kelas .= ' disabled';
+    }
+
+    $atribut = $aktif
+        ? 'aria-current="page"'
+        : '';
+
+    if ($nonaktif) {
+        $atribut .= ' aria-disabled="true" tabindex="-1"';
+    }
+
+    return '<a href="' . esc($buatUrlHalaman($halaman)) . '" class="' . $kelas . '" ' . $atribut . '>' . $label . '</a>';
+};
 ?>
 
 <!-- ==================== STATISTIK ==================== -->
@@ -551,7 +695,7 @@ $totalData = count($absensi);
             <select
                 id="instansi"
                 name="instansi"
-                class="absensi-filter-control"
+                class="form-select absensi-filter-control"
             >
                 <option value="">
                     Semua Instansi
@@ -581,7 +725,7 @@ $totalData = count($absensi);
             <select
                 id="status"
                 name="status"
-                class="absensi-filter-control"
+                class="form-select absensi-filter-control"
             >
                 <option value="">
                     Semua Status
@@ -688,9 +832,9 @@ $totalData = count($absensi);
 
             <tbody>
 
-                <?php if (!empty($absensi)): ?>
+                <?php if (!empty($absensiHalaman)): ?>
 
-                    <?php foreach ($absensi as $index => $item): ?>
+                    <?php foreach ($absensiHalaman as $index => $item): ?>
 
                         <?php
                         $statusClass =
@@ -699,6 +843,8 @@ $totalData = count($absensi);
                                 : 'tidak-hadir';
 
                         $username = $item['username'] ?? '-';
+
+                        $nomorUrut = $indeksAwal + $index + 1;
                         ?>
 
                         <tr
@@ -713,7 +859,7 @@ $totalData = count($absensi);
                         >
 
                             <td>
-                                <?= $index + 1 ?>
+                                <?= $nomorUrut ?>
                             </td>
 
 
@@ -756,9 +902,7 @@ $totalData = count($absensi);
                                     <?= esc(
                                         date(
                                             'd-m-Y',
-                                            strtotime(
-                                                $item['tanggal']
-                                            )
+                                            strtotime($item['tanggal'])
                                         )
                                     ) ?>
                                 <?php else: ?>
@@ -853,7 +997,12 @@ $totalData = count($absensi);
     <div class="absensi-table-footer">
 
         <span>
-            Menampilkan <?= $totalData ?> data absensi
+            <?php if ($totalData > 0): ?>
+                Menampilkan <?= $indeksAwal + 1 ?>–<?= $indeksAkhir ?>
+                dari <?= $totalData ?> data absensi
+            <?php else: ?>
+                Menampilkan 0 dari 0 data absensi
+            <?php endif; ?>
         </span>
 
         <span>
@@ -861,6 +1010,39 @@ $totalData = count($absensi);
         </span>
 
     </div>
+
+
+    <?php if ($totalData > $jumlahPerHalaman && $totalHalaman > 1): ?>
+
+        <div class="absensi-pagination">
+
+            <?= $buatLinkPagination(
+                max(1, $halamanAktif - 1),
+                '<i class="bi bi-chevron-left"></i>',
+                false,
+                $halamanAktif === 1
+            ) ?>
+
+            <?php for ($i = 1; $i <= $totalHalaman; $i++): ?>
+
+                <?= $buatLinkPagination(
+                    $i,
+                    (string) $i,
+                    $i === $halamanAktif
+                ) ?>
+
+            <?php endfor; ?>
+
+            <?= $buatLinkPagination(
+                min($totalHalaman, $halamanAktif + 1),
+                '<i class="bi bi-chevron-right"></i>',
+                false,
+                $halamanAktif === $totalHalaman
+            ) ?>
+
+        </div>
+
+    <?php endif; ?>
 
 </div>
 

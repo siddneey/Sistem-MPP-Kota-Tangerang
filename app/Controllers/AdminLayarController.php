@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\IpAksesModel;
 use App\Models\KelompokModel;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\Database;
 
 class AdminLayarController extends BaseController
 {
@@ -46,12 +47,12 @@ class AdminLayarController extends BaseController
             (string) $this->request->getPost('ip_address')
         );
 
-        if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+        if (!$this->validasiIpAtauCidr($ip)) {
             return $this->response
                 ->setStatusCode(422)
                 ->setJSON([
                     'status'  => false,
-                    'message' => 'Format IP address tidak valid.',
+                    'message' => 'Format IP address atau CIDR tidak valid.',
                 ]);
         }
 
@@ -64,7 +65,7 @@ class AdminLayarController extends BaseController
                 ->setStatusCode(409)
                 ->setJSON([
                     'status'  => false,
-                    'message' => 'IP address sudah terdaftar.',
+                    'message' => 'IP address atau jaringan sudah terdaftar.',
                 ]);
         }
 
@@ -83,8 +84,48 @@ class AdminLayarController extends BaseController
             ->setStatusCode(201)
             ->setJSON([
                 'status'  => true,
-                'message' => 'IP address berhasil ditambahkan.',
+                'message' => 'IP address atau jaringan berhasil ditambahkan.',
             ]);
+    }
+
+    /**
+     * Validasi IP tunggal dan CIDR IPv4/IPv6.
+     */
+    private function validasiIpAtauCidr(string $ip): bool
+    {
+        $ip = trim($ip);
+
+        // IP tunggal.
+        if (strpos($ip, '/') === false) {
+            return filter_var($ip, FILTER_VALIDATE_IP) !== false;
+        }
+
+        // Format CIDR harus memiliki satu tanda slash.
+        $bagian = explode('/', $ip);
+
+        if (count($bagian) !== 2) {
+            return false;
+        }
+
+        [$alamat, $prefix] = $bagian;
+
+        if (
+            filter_var($alamat, FILTER_VALIDATE_IP) === false ||
+            !ctype_digit($prefix)
+        ) {
+            return false;
+        }
+
+        // IPv4 memiliki 32 bit, IPv6 memiliki 128 bit.
+        $jumlahBit = filter_var(
+            $alamat,
+            FILTER_VALIDATE_IP,
+            FILTER_FLAG_IPV4
+        ) !== false ? 32 : 128;
+
+        $prefix = (int) $prefix;
+
+        return $prefix >= 0 && $prefix <= $jumlahBit;
     }
 
     /**
@@ -141,7 +182,8 @@ class AdminLayarController extends BaseController
                 ? $sekarang - $heartbeatAt
                 : -1;
 
-            // Samakan dengan batas online di DisplayController.
+            // Display dianggap online jika heartbeat masih aktif
+            // dan session token masih tersedia.
             $online = (
                 $heartbeatAt !== false
                 && $umurHeartbeat >= 0
@@ -178,5 +220,82 @@ class AdminLayarController extends BaseController
             'status' => true,
             'data'   => $hasil,
         ]);
+    }
+
+    /**
+     * POST /admin/layar/logout/{kelompokId}
+     *
+     * Memaksa Display keluar dari sesi yang sedang aktif.
+     */
+    public function logoutLayar($kelompokId): ResponseInterface
+    {
+        $db = Database::connect();
+
+        $db->transBegin();
+
+        try {
+            // Kunci baris kelompok agar tidak bentrok
+            // dengan proses heartbeat atau audio yang sedang berjalan.
+            $kelompok = $db->query(
+                'SELECT id FROM kelompok WHERE id = ? FOR UPDATE',
+                [$kelompokId]
+            )->getRowArray();
+
+            if (!$kelompok) {
+                $db->transRollback();
+
+                return $this->response
+                    ->setStatusCode(404)
+                    ->setJSON([
+                        'status'  => false,
+                        'message' => 'Kelompok Display tidak ditemukan.',
+                    ]);
+            }
+
+            // Cabut sesi Display dan reset kondisi audio.
+            // Waktu heartbeat terakhir tetap disimpan.
+            $db->table('kelompok')
+                ->where('id', $kelompokId)
+                ->update([
+                    'display_session_token'     => null,
+                    'display_audio_ready'       => 0,
+                    'status_panggilan'          => 'IDLE',
+                    'riwayat_panggilan_aktif_id' => null,
+                    'token_panggilan'           => null,
+                    'batas_kunci'                => null,
+                ]);
+
+            if (!$db->transStatus()) {
+                $db->transRollback();
+
+                return $this->response
+                    ->setStatusCode(500)
+                    ->setJSON([
+                        'status'  => false,
+                        'message' => 'Gagal mengeluarkan Display dari sesi.',
+                    ]);
+            }
+
+            $db->transCommit();
+
+            return $this->response->setJSON([
+                'status'  => true,
+                'message' => 'Display berhasil dikeluarkan dari sesi.',
+            ]);
+        } catch (\Throwable $e) {
+            $db->transRollback();
+
+            log_message(
+                'error',
+                'Force logout Display gagal: ' . $e->getMessage()
+            );
+
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON([
+                    'status'  => false,
+                    'message' => 'Terjadi kesalahan saat mengeluarkan Display.',
+                ]);
+        }
     }
 }

@@ -25,8 +25,9 @@ class MasyarakatController extends BaseController
     {
         try {
             $instansi = db_connect()->table('instansi')
-                ->select('id, grup_id, nama_instansi, logo')
-                ->where('status', 'Aktif')
+                // Semua instansi dikirim (termasuk yang nonaktif) supaya kiosk
+                // bisa menampilkannya abu-abu dan tidak bisa dipilih.
+                ->select('id, grup_id, nama_instansi, logo, status')
                 ->orderBy('nama_instansi', 'ASC')
                 ->get()->getResultArray();
 

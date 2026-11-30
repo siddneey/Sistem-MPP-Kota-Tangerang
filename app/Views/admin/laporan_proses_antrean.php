@@ -131,7 +131,7 @@
     }
 
     .btn-export:hover {
-        background:rgb(52, 116, 57);
+        background: rgb(52, 116, 57);
         color: #fff;
     }
 
@@ -190,9 +190,10 @@
         white-space: nowrap;
     }
 
-    .report-table th:last-child,
-    .report-table td:last-child {
-        border-right: none;
+    .report-table th:nth-child(2),
+    .report-table td:nth-child(2) {
+        white-space: nowrap;
+        min-width: 95px;
     }
 
     .report-table td {
@@ -280,9 +281,98 @@
         background: #eef1f4;
     }
 
+    /* EMPTY STATE */
     .table-empty {
-        padding: 45px 20px !important;
-        color: var(--muted) !important;
+        padding: 35px 20px !important;
+        text-align: center !important;
+        border-right: none !important;
+    }
+
+    .empty-content i {
+        display: block;
+        color: #b4beca;
+        font-size: 30px;
+        margin-bottom: 9px;
+    }
+
+    .empty-content strong {
+        display: block;
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .empty-content span {
+        display: block;
+        color: #98a2b3;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    /* =========================
+       TABLE FOOTER
+       ========================= */
+    .table-footer {
+        padding: 13px 17px;
+        border-top: 1px solid var(--border);
+        color: #98a2b3;
+        font-size: 11px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    /* =========================
+       PAGINATION
+       ========================= */
+    .pagination-wrapper {
+        padding: 12px 17px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .pagination-link {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e1e6ed;
+        border-radius: 6px;
+        background: #fff;
+        color: #667085;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .pagination-link:hover {
+        background: #f3f5f8;
+        color: var(--navy);
+        border-color: #cbd3df;
+    }
+
+    .pagination-link.active {
+        background: var(--navy);
+        color: #fff;
+        border-color: var(--navy);
+    }
+
+    .pagination-link.disabled {
+        color: #c4cad3;
+        background: #f8f9fb;
+        border-color: #edf0f3;
+        pointer-events: none;
+    }
+
+    .pagination-ellipsis {
+        padding: 0 4px;
+        color: #98a2b3;
+        font-size: 12px;
     }
 
     /* =========================
@@ -326,6 +416,15 @@
         .table-toolbar .btn-export {
             width: auto;
         }
+
+        .table-footer {
+            flex-direction: column;
+        }
+
+        .pagination-wrapper {
+            justify-content: center;
+            flex-wrap: wrap;
+        }
     }
 </style>
 <?= $this->endSection() ?>
@@ -364,7 +463,7 @@ $namaBulan = [
     12 => 'Desember',
 ];
 
-$formatTanggal = static function ($tanggal) use ($namaBulan) {
+$formatTanggal = static function ($tanggal) {
     if (empty($tanggal)) {
         return '—';
     }
@@ -375,9 +474,7 @@ $formatTanggal = static function ($tanggal) use ($namaBulan) {
         return '—';
     }
 
-    return date('d', $timestamp) . ' '
-        . $namaBulan[(int) date('n', $timestamp)] . ' '
-        . date('Y', $timestamp);
+    return date('d/m/Y', $timestamp);
 };
 
 $formatWaktu = static function ($waktu) {
@@ -429,12 +526,57 @@ $statusClass = static function ($status) {
 };
 
 /*
- * Kelompokkan baris berdasarkan tanggal tiket antrean.
- * Query controller mengurutkan tanggal terbaru lebih dahulu.
+ * DATA PAGINATION
+ * Maksimal 10 baris setiap halaman.
+ */
+$requestFilter = service('request')->getGet();
+
+$semuaLaporan = array_values((array) ($laporan ?? []));
+
+$totalLaporan = count($semuaLaporan);
+$batasData = 10;
+
+$totalHalaman = (int) ceil($totalLaporan / $batasData);
+
+$halamanAktif = max(1, (int) ($requestFilter['page'] ?? 1));
+
+if ($totalHalaman > 0) {
+    $halamanAktif = min($halamanAktif, $totalHalaman);
+} else {
+    $halamanAktif = 1;
+}
+
+$offset = ($halamanAktif - 1) * $batasData;
+
+$dataHalaman = array_slice(
+    $semuaLaporan,
+    $offset,
+    $batasData
+);
+
+$nomorAwal = $totalLaporan > 0 ? $offset + 1 : 0;
+$nomorAkhir = min($offset + $batasData, $totalLaporan);
+
+/*
+ * Parameter filter dipertahankan saat berpindah halaman.
+ */
+$parameterPagination = $requestFilter;
+unset($parameterPagination['page']);
+
+$urlPagination = static function ($halaman) use ($parameterPagination) {
+    $parameter = $parameterPagination;
+    $parameter['page'] = $halaman;
+
+    return site_url('admin/laporan-proses-antrean')
+        . '?' . http_build_query($parameter);
+};
+
+/*
+ * Kelompokkan data halaman berdasarkan tanggal tiket antrean.
  */
 $kelompokLaporan = [];
 
-foreach ($laporan ?? [] as $item) {
+foreach ($dataHalaman as $item) {
     $tanggal = $item['tanggal_antrean']
         ?? $item['waktu_masuk']
         ?? '';
@@ -446,7 +588,14 @@ foreach ($laporan ?? [] as $item) {
     $kelompokLaporan[$kunciTanggal][] = $item;
 }
 
-$totalLaporan = count($laporan ?? []);
+/*
+ * Periksa apakah pengguna benar-benar menerapkan filter.
+ */
+$filterDigunakan =
+    !empty($requestFilter['tanggal_mulai']) ||
+    !empty($requestFilter['tanggal_selesai']) ||
+    !empty($requestFilter['status']) ||
+    !empty($requestFilter['instansi']);
 ?>
 
 <!-- FILTER -->
@@ -507,7 +656,7 @@ $totalLaporan = count($laporan ?? []);
                     >
                         Dilayani
                     </option>
-                    
+
                     <option
                         value="pending"
                         <?= ($filterStatus ?? '') === 'pending' ? 'selected' : '' ?>
@@ -565,7 +714,7 @@ $totalLaporan = count($laporan ?? []);
         <div>
             <div class="table-toolbar-title">Data Proses Antrean</div>
             <div class="table-toolbar-info">
-                Menampilkan <?= $totalLaporan ?> data sesuai filter
+                Riwayat pengambilan, pemanggilan, dan penyelesaian antrean
             </div>
         </div>
 
@@ -584,6 +733,7 @@ $totalLaporan = count($laporan ?? []);
             <thead>
                 <tr>
                     <th style="width:45px;">No</th>
+                    <th>Tanggal</th>
                     <th>Petugas</th>
                     <th>Nomor<br>Antrean</th>
                     <th>Waktu<br>Ambil</th>
@@ -593,7 +743,7 @@ $totalLaporan = count($laporan ?? []);
                     <th>Layanan</th>
                     <th>Kategori<br>Antrean</th>
                     <th>Booking</th>
-                    <th>Diteruskan<br>Oleh</th>
+                    <th>Diteruskan<br>Dari</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -601,27 +751,35 @@ $totalLaporan = count($laporan ?? []);
             <tbody>
                 <?php if ($totalLaporan === 0): ?>
                     <tr>
-                        <td colspan="12" class="table-empty">
-                            <i class="bi bi-inbox" style="font-size:22px;"></i>
-                            <div style="margin-top:8px;">
-                                Tidak ada data antrean pada periode dan filter yang dipilih.
+                        <td colspan="13" class="table-empty">
+                            <div class="empty-content">
+                                <i class="bi bi-calendar2-x"></i>
+
+                                <?php if ($filterDigunakan): ?>
+                                    <strong>
+                                        Data antrean tidak ditemukan
+                                    </strong>
+                                    <span>
+                                        Tidak ada riwayat proses antrean yang sesuai
+                                        dengan periode dan filter yang dipilih.
+                                    </span>
+                                <?php else: ?>
+                                    <strong>
+                                        Belum ada data proses antrean
+                                    </strong>
+                                    <span>
+                                        Riwayat pengambilan, pemanggilan, dan
+                                        penyelesaian antrean belum tersedia.
+                                    </span>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
                 <?php else: ?>
 
-                    <?php $nomor = 1; ?>
+                    <?php $nomor = $nomorAwal; ?>
 
                     <?php foreach ($kelompokLaporan as $tanggal => $barisTanggal): ?>
-                        <tr class="date-row">
-                            <td colspan="12">
-                                <i class="bi bi-calendar3"></i>
-                                Tanggal:
-                                <?= $tanggal === 'tanpa-tanggal'
-                                    ? 'Tidak diketahui'
-                                    : esc($formatTanggal($tanggal)) ?>
-                            </td>
-                        </tr>
 
                         <?php foreach ($barisTanggal as $row): ?>
                             <?php
@@ -635,9 +793,7 @@ $totalLaporan = count($laporan ?? []);
                                 ?? $row['waktu_masuk']
                                 ?? null;
 
-                            // waktu_mulai merupakan waktu mulai pelayanan.
                             $waktuPanggil = $row['waktu_mulai'] ?? null;
-
                             $waktuSelesai = $row['waktu_selesai'] ?? null;
 
                             $jenisAntrean = strtoupper(
@@ -652,6 +808,12 @@ $totalLaporan = count($laporan ?? []);
                             <tr class="data-row">
                                 <td><?= $nomor++ ?></td>
 
+                                <td>
+                                    <?= $tanggal === 'tanpa-tanggal'
+                                        ? 'Tidak diketahui'
+                                        : esc($formatTanggal($tanggal)) ?>
+                                </td>
+
                                 <td class="petugas">
                                     <?= esc($row['nama_petugas'] ?? '—') ?>
                                 </td>
@@ -662,35 +824,24 @@ $totalLaporan = count($laporan ?? []);
                                         : '—' ?>
                                 </td>
 
-                                <td>
-                                    <?= esc($formatWaktu($waktuAmbil)) ?>
-                                </td>
-
-                                <td>
-                                    <?= esc($formatWaktu($waktuPanggil)) ?>
-                                </td>
-
-                                <td>
-                                    <?= esc($formatWaktu($waktuSelesai)) ?>
-                                </td>
+                                <td><?= esc($formatWaktu($waktuAmbil)) ?></td>
+                                <td><?= esc($formatWaktu($waktuPanggil)) ?></td>
+                                <td><?= esc($formatWaktu($waktuSelesai)) ?></td>
 
                                 <td class="instansi">
                                     <?= esc($row['nama_instansi'] ?? '—') ?>
                                 </td>
 
-                                <td>
-                                    <?= esc($row['nama_layanan'] ?? '—') ?>
-                                </td>
-
-                                <td>
-                                    <?= esc($kategoriAntrean) ?>
-                                </td>
+                                <td><?= esc($row['nama_layanan'] ?? '—') ?></td>
+                                <td><?= esc($kategoriAntrean) ?></td>
 
                                 <td>
                                     <span class="booking">—</span>
                                 </td>
 
-                                <td>—</td>
+                                <td>
+                                    <?= esc($row['nama_instansi_asal'] ?? '—') ?>
+                                </td>
 
                                 <td>
                                     <span class="status-badge <?= esc($statusClass($status)) ?>">
@@ -698,13 +849,89 @@ $totalLaporan = count($laporan ?? []);
                                     </span>
                                 </td>
                             </tr>
+
                         <?php endforeach; ?>
+
                     <?php endforeach; ?>
 
                 <?php endif; ?>
             </tbody>
         </table>
     </div>
+
+    <!-- FOOTNOTE TABEL -->
+    <div class="table-footer">
+        <span>
+            Menampilkan
+            <?= number_format($nomorAwal, 0, ',', '.') ?>–<?= number_format($nomorAkhir, 0, ',', '.') ?>
+            dari <?= number_format($totalLaporan, 0, ',', '.') ?>
+            data proses antrean
+        </span>
+
+        <span>
+            Data berdasarkan riwayat pengambilan, pemanggilan, dan penyelesaian antrean
+        </span>
+    </div>
+
+    <!-- PAGINATION -->
+    <?php if ($totalLaporan > $batasData): ?>
+        <div class="pagination-wrapper">
+
+            <!-- SEBELUMNYA -->
+            <a
+                href="<?= $halamanAktif > 1 ? esc($urlPagination($halamanAktif - 1)) : '#' ?>"
+                class="pagination-link <?= $halamanAktif <= 1 ? 'disabled' : '' ?>"
+                aria-label="Halaman sebelumnya"
+            >
+                <i class="bi bi-chevron-left"></i>
+            </a>
+
+            <?php
+            $rentangHalaman = [];
+
+            for ($i = 1; $i <= $totalHalaman; $i++) {
+                if (
+                    $i === 1 ||
+                    $i === $totalHalaman ||
+                    abs($i - $halamanAktif) <= 1
+                ) {
+                    $rentangHalaman[] = $i;
+                }
+            }
+
+            $halamanSebelumnya = 0;
+
+            foreach ($rentangHalaman as $i):
+                if ($halamanSebelumnya > 0 && $i - $halamanSebelumnya > 1):
+            ?>
+                    <span class="pagination-ellipsis">...</span>
+                <?php endif; ?>
+
+                <a
+                    href="<?= esc($urlPagination($i)) ?>"
+                    class="pagination-link <?= $i === $halamanAktif ? 'active' : '' ?>"
+                    <?= $i === $halamanAktif ? 'aria-current="page"' : '' ?>
+                >
+                    <?= $i ?>
+                </a>
+
+            <?php
+                $halamanSebelumnya = $i;
+            endforeach;
+            ?>
+
+            <!-- SELANJUTNYA -->
+            <a
+                href="<?= $halamanAktif < $totalHalaman ? esc($urlPagination($halamanAktif + 1)) : '#' ?>"
+                class="pagination-link <?= $halamanAktif >= $totalHalaman ? 'disabled' : '' ?>"
+                aria-label="Halaman selanjutnya"
+            >
+                <i class="bi bi-chevron-right"></i>
+            </a>
+
+        </div>
+    <?php endif; ?>
+
 </div>
 
 <?= $this->endSection() ?>
@@ -716,10 +943,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const filterForm = document.getElementById('filterForm');
     const exportButton = document.getElementById('exportExcel');
 
+    const tanggalMulai = document.getElementById('tanggalMulai');
+    const tanggalSelesai = document.getElementById('tanggalSelesai');
+    const status = document.getElementById('statusAntrean');
+    const instansi = document.getElementById('instansi');
+
+    // Validasi tanggal sebelum filter diterapkan.
     if (filterForm) {
         filterForm.addEventListener('submit', function (event) {
-            const mulai = document.getElementById('tanggalMulai').value;
-            const selesai = document.getElementById('tanggalSelesai').value;
+            const mulai = tanggalMulai ? tanggalMulai.value : '';
+            const selesai = tanggalSelesai ? tanggalSelesai.value : '';
 
             if (mulai && selesai && mulai > selesai) {
                 event.preventDefault();
@@ -728,56 +961,34 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Ekspor Excel tetap mengikuti nilai filter yang sedang dipilih.
     if (exportButton) {
         exportButton.addEventListener('click', function () {
             const params = new URLSearchParams();
 
-            const tanggalMulai =
-                document.getElementById('tanggalMulai').value;
-
-            const tanggalSelesai =
-                document.getElementById('tanggalSelesai').value;
-
-            const status =
-                document.getElementById('statusAntrean').value;
-
-            const instansi =
-                document.getElementById('instansi').value;
-
-            const keywordInput =
-                document.getElementById('keyword');
-
-            if (tanggalMulai) {
-                params.set('tanggal_mulai', tanggalMulai);
+            if (tanggalMulai && tanggalMulai.value) {
+                params.set('tanggal_mulai', tanggalMulai.value);
             }
 
-            if (tanggalSelesai) {
-                params.set('tanggal_selesai', tanggalSelesai);
+            if (tanggalSelesai && tanggalSelesai.value) {
+                params.set('tanggal_selesai', tanggalSelesai.value);
             }
 
-            if (status) {
-                params.set('status', status);
+            if (status && status.value) {
+                params.set('status', status.value);
             }
 
-            if (instansi) {
-                params.set('instansi', instansi);
+            if (instansi && instansi.value) {
+                params.set('instansi', instansi.value);
             }
 
-            if (keywordInput && keywordInput.value.trim()) {
-                params.set('keyword', keywordInput.value.trim());
-            }
-
-            const baseUrl =
-                '<?= site_url('admin/laporan-proses-antrean/export') ?>';
-
-            const queryString = params.toString();
+            const baseUrl = '<?= site_url('admin/laporan-proses-antrean/export') ?>';
 
             window.location.assign(
-                baseUrl + (queryString ? '?' + queryString : '')
+                baseUrl + (params.toString() ? '?' + params.toString() : '')
             );
         });
     }
-
 });
 </script>
 <?= $this->endSection() ?>

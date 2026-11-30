@@ -106,15 +106,35 @@
         display: grid;
         grid-template-columns: minmax(180px, 1fr) 200px auto;
         gap: 12px;
+        align-items: end;
+    }
+
+    .pk-filter-group {
+        min-width: 0;
+    }
+
+    .pk-filter-group label {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 6px;
     }
 
     .pk-filter input,
     .pk-filter select {
         width: 100%;
-        border: 1px solid var(--border);
+        height: 39px;
+        border: 1px solid #dfe4ea;
         border-radius: 7px;
-        padding: 10px;
-        font-size: 12px;
+        padding: 0 12px;
+        font-size: 12.5px;
+    }
+
+    .pk-filter select {
+        padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+        color: #475467;
+        cursor: pointer;
     }
 
     .pk-search-btn {
@@ -144,6 +164,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 6px;
+        border-top: 1px solid var(--border);
         border-bottom: 1px solid var(--border);
     }
 
@@ -196,7 +217,6 @@
         padding-left: 28px;
     }
 
-    /* Kolom kelompok dibuat rata tengah */
     .pk-table td:nth-child(3) {
         text-align: center;
     }
@@ -255,6 +275,13 @@
         font-weight: 700;
     }
 
+    /* Kelompok 2 */
+    .pk-badge.group-2 {
+        background: #806600;
+        color: var(--yellow-soft);
+        border-color: #806600;
+    }
+
     .pk-actions {
         display: flex;
         justify-content: center;
@@ -295,21 +322,121 @@
         color: white;
     }
 
-    /* MODAL */
+    /* FOOTER TABEL */
+    .pk-table-footer {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        box-sizing: border-box;
+        gap: 12px;
+        padding: 12px 15px;
+        border-top: 1px solid var(--border);
+        color: #98a2b3;
+        font-size: 11px;
+    }
+
+    .pk-table-footer span:first-child {
+        flex: 0 0 auto;
+        margin-right: auto;
+        text-align: left;
+    }
+
+    .pk-table-footer span:last-child {
+        flex: 0 1 auto;
+        margin-left: auto;
+        text-align: right;
+    }
+
+    /* =================================================
+       MODAL - MENGIKUTI ACUAN HALAMAN INSTANSI
+    ================================================= */
+
+    .pk-modal .modal-content {
+        border: none;
+        border-radius: 9px;
+        overflow: hidden;
+    }
+
     .pk-modal .modal-header {
         background: var(--navy);
         color: white;
+        border-bottom: none;
+    }
+
+    .pk-modal .modal-title {
+        font-size: 16px;
+        font-weight: 700;
     }
 
     .pk-modal .modal-header .btn-close {
         filter: brightness(0) invert(1);
     }
 
+    .pk-modal .modal-body {
+        padding: 22px;
+    }
+
     .pk-modal .form-label {
+        color: #64748b;
         font-size: 12px;
         font-weight: 600;
     }
 
+    .pk-modal .form-control,
+    .pk-modal .form-select {
+        font-size: 13px;
+        border-color: var(--border);
+        border-radius: 7px;
+    }
+
+    .pk-modal .form-control:focus,
+    .pk-modal .form-select:focus {
+        border-color: var(--navy);
+        box-shadow: 0 0 0 3px rgba(16, 35, 63, 0.08);
+    }
+
+    .pk-modal .modal-footer {
+        border-top: 1px solid var(--border);
+    }
+
+    .pk-modal .btn-modal-cancel {
+        border: 1px solid #c62828;
+        background: white;
+        color: #c62828;
+        border-radius: 7px;
+        font-size: 12px;
+        padding: 7px 13px;
+    }
+
+    .pk-modal .btn-modal-cancel:hover {
+        background: #c62828;
+        border-color: #c62828;
+        color: white;
+    }
+
+    .pk-modal .btn-modal-save {
+        border: none;
+        background: var(--navy);
+        color: white;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 13px;
+    }
+
+    .pk-modal .btn-modal-save:hover {
+        background: var(--navy-light);
+        color: white;
+    }
+
+    .pk-modal .btn-modal-save:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    /* CHECKBOX INSTANSI */
     .pk-checks {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -370,6 +497,17 @@
         .pk-table-head .pk-primary {
             padding: 10px 12px;
         }
+
+        .pk-table-footer {
+            align-items: flex-start;
+            gap: 6px;
+            flex-direction: column;
+        }
+
+        .pk-table-footer span:last-child {
+            margin-left: 0;
+            text-align: left;
+        }
     }
 </style>
 <?= $this->endSection() ?>
@@ -414,16 +552,26 @@
     </strong>
 
     <div class="pk-filter-grid">
-        <input
-            id="pkSearch"
-            type="search"
-            placeholder="Cari nama grup atau instansi..."
-            aria-label="Cari grup atau instansi"
-        >
+        <div class="pk-filter-group">
+            <label for="pkSearch">Cari Grup atau Instansi</label>
+            <input
+                id="pkSearch"
+                type="search"
+                placeholder="Masukkan nama grup atau instansi..."
+                aria-label="Cari grup atau instansi"
+            >
+        </div>
 
-        <select id="pkFilterInduk" aria-label="Filter kelompok induk">
-            <option value="all">Semua Kelompok Induk</option>
-        </select>
+        <div class="pk-filter-group">
+            <label for="pkFilterInduk">Kelompok Induk</label>
+            <select
+                id="pkFilterInduk"
+                class="form-select"
+                aria-label="Filter kelompok induk"
+            >
+                <option value="all">Semua Kelompok</option>
+            </select>
+        </div>
 
         <button class="pk-search-btn" id="pkCari" type="button">
             <i class="bi bi-search"></i>
@@ -466,6 +614,13 @@
             </tbody>
         </table>
     </div>
+
+    <div class="pk-table-footer">
+        <span id="pkResultInfo">Memuat data grup...</span>
+        <span>
+            Data mencakup informasi grup, instansi terdaftar, dan kelompok induk
+        </span>
+    </div>
 </div>
 
 <!-- MODAL TAMBAH / EDIT GRUP -->
@@ -502,10 +657,6 @@
                     <select class="form-select" id="pkInduk" required>
                         <option value="">Pilih kelompok induk</option>
                     </select>
-
-                    <small class="text-muted">
-                        Jalur suara mengikuti kelompok induk, bukan diatur di sini.
-                    </small>
                 </div>
 
                 <div id="pkFormError" class="text-danger small" role="alert"></div>
@@ -514,13 +665,13 @@
             <div class="modal-footer">
                 <button
                     type="button"
-                    class="btn btn-outline-danger"
+                    class="btn btn-modal-cancel"
                     data-bs-dismiss="modal"
                 >
                     Batal
                 </button>
 
-                <button type="submit" class="pk-primary" id="pkSaveGrup">
+                <button type="submit" class="btn-modal-save" id="pkSaveGrup">
                     Simpan
                 </button>
             </div>
@@ -555,14 +706,14 @@
 
             <div class="modal-footer">
                 <button
-                    class="btn btn-outline-danger"
+                    class="btn btn-modal-cancel"
                     type="button"
                     data-bs-dismiss="modal"
                 >
                     Batal
                 </button>
 
-                <button class="pk-primary" id="pkSaveInstansi" type="button">
+                <button class="btn-modal-save" id="pkSaveInstansi" type="button">
                     Simpan Pengaturan
                 </button>
             </div>
@@ -714,9 +865,14 @@
             ).join('');
     }
 
+    let appliedGroupFilters = {
+        keyword: el('pkSearch').value.toLocaleLowerCase('id').trim(),
+        kelompok: el('pkFilterInduk').value
+    };
+
     function render() {
-        const keyword = el('pkSearch').value.toLocaleLowerCase('id').trim();
-        const filter = el('pkFilterInduk').value;
+        const keyword = appliedGroupFilters.keyword;
+        const filter = appliedGroupFilters.kelompok;
 
         const shown = grup.filter(g => {
             const names = instansi
@@ -737,8 +893,8 @@
 
         el('pkTotalInduk').textContent = kelompok.length;
 
-        el('pkBody').innerHTML = shown.length
-            ? shown.map(g => {
+        if (shown.length) {
+            el('pkBody').innerHTML = shown.map(g => {
                 const parent = kelompok.find(
                     k => Number(k.id) === Number(g.kelompok_id)
                 );
@@ -773,7 +929,7 @@
                         </td>
 
                         <td>
-                            <span class="pk-badge">
+                            <span class="pk-badge ${Number(parent?.id) === 2 ? 'group-2' : ''}">
                                 <i class="bi bi-diagram-3"></i>
                                 ${esc(parent ? namaInduk(parent) : 'Belum diatur')}
                             </span>
@@ -814,16 +970,33 @@
                         </td>
                     </tr>
                 `;
-            }).join('')
-            : `
+            }).join('');
+        } else {
+            const belumAdaData = grup.length === 0;
+
+            el('pkBody').innerHTML = `
                 <tr>
                     <td colspan="4" class="pk-empty">
-                        <i class="bi bi-search"></i>
+                        <i class="bi ${belumAdaData ? 'bi-inbox' : 'bi-search'}"></i>
                         <br>
-                        Data tidak ditemukan
+                        <strong>
+                            ${belumAdaData
+                                ? 'Belum ada data grup'
+                                : 'Data grup tidak ditemukan'}
+                        </strong>
+                        <br>
+                        <small>
+                            ${belumAdaData
+                                ? 'Data grup belum tersedia dalam sistem.'
+                                : 'Coba gunakan kata kunci atau filter kelompok yang berbeda.'}
+                        </small>
                     </td>
                 </tr>
             `;
+        }
+
+        el('pkResultInfo').textContent =
+            `Menampilkan ${shown.length} dari ${grup.length} grup`;
     }
 
     async function load() {
@@ -838,6 +1011,22 @@
         instansi = listOf(i);
 
         renderFilters();
+
+        const stay = window.adminStayOnPage;
+        stay?.restoreField('pkFilterInduk', 'draft');
+
+        if (stay?.hasAppliedState()) {
+            appliedGroupFilters = {
+                keyword: String(stay.getValue('pkSearch', 'applied') ?? '').toLocaleLowerCase('id').trim(),
+                kelompok: String(stay.getValue('pkFilterInduk', 'applied') ?? 'all')
+            };
+        } else {
+            appliedGroupFilters = {
+                keyword: el('pkSearch').value.toLocaleLowerCase('id').trim(),
+                kelompok: el('pkFilterInduk').value
+            };
+        }
+
         render();
     }
 
@@ -868,16 +1057,33 @@
     el('pkTambah').addEventListener('click', () => openGrup());
 
     // Pencarian dijalankan melalui tombol Cari Data.
-    el('pkCari').addEventListener('click', render);
+    el('pkCari').addEventListener('click', () => {
+        appliedGroupFilters = {
+            keyword: el('pkSearch').value.toLocaleLowerCase('id').trim(),
+            kelompok: el('pkFilterInduk').value
+        };
+        render();
+    });
 
     el('pkSearch').addEventListener('keydown', event => {
         if (event.key === 'Enter') {
             event.preventDefault();
+            appliedGroupFilters = {
+                keyword: el('pkSearch').value.toLocaleLowerCase('id').trim(),
+                kelompok: el('pkFilterInduk').value
+            };
             render();
         }
     });
 
-    el('pkFilterInduk').addEventListener('change', render);
+    el('pkCari').addEventListener('click', () => {
+        appliedGroupFilters = {
+            keyword: el('pkSearch').value.toLocaleLowerCase('id').trim(),
+            kelompok: el('pkFilterInduk').value
+        };
+
+        render();
+    });
 
     // TAMBAH / EDIT GRUP
     el('pkFormGrup').addEventListener('submit', async e => {
@@ -1082,6 +1288,8 @@
                 </td>
             </tr>
         `;
+
+        el('pkResultInfo').textContent = 'Data grup gagal dimuat';
 
         message(err.message);
     });

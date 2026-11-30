@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -19,7 +18,7 @@
             --yellow: #f5c842;
             --background: #eef2f8;
             --text: #1b2c46;
-            --muted: #748198;
+            --muted: rgb(88, 102, 128);
             --border: #e0e7f0;
             --green: #159766;
         }
@@ -42,7 +41,9 @@
             overflow: hidden;
         }
 
-        /* HEADER */
+        /* ================================================
+           HEADER
+        ================================================ */
 
         .display-header {
             height: 86px;
@@ -90,83 +91,86 @@
             color: var(--yellow);
         }
 
-    .header-actions {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 12px;
+        .header-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
         }
 
-    .display-label {
-        color: #ffffff;
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
+        .display-label {
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
 
-    .display-label strong {
-        color: var(--yellow);
-        font-weight: 700;
-    }
+        .display-label strong {
+            color: var(--yellow);
+            font-weight: 700;
+        }
 
-    .display-menu {
-        position: relative;
-    }
+        .display-menu {
+            position: relative;
+        }
 
-    .display-menu-button {
-        display: grid;
-        place-items: center;
-        width: 30px;
-        height: 30px;
-        padding: 0;
-        border: 1px solid var(--yellow);
-        border-radius: 4px;
-        background: transparent;
-        color: var(--yellow);
-        font-size: 19px;
-        font-weight: 800;
-        line-height: 1;
-        cursor: pointer;
-    }
+        .display-menu-button {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: 1px solid var(--yellow);
+            border-radius: 4px;
+            background: transparent;
+            color: var(--yellow);
+            font-size: 19px;
+            font-weight: 800;
+            line-height: 1;
+            cursor: pointer;
+        }
 
-    .display-menu-button:hover {
-        background: #f5c84220;
-    }
+        .display-menu-button:hover {
+            background: var(--yellow);
+            color: var(--navy);
+            /* background: #f5c84220; */
+        }
 
-    .display-menu-content {
-        display: none;
-        position: absolute;
-        top: calc(100% + 8px);
-        right: 0;
-        z-index: 1000;
-        min-width: 115px;
-        padding: 5px;
-        border: 1px solid #e0e7f0;
-        border-radius: 5px;
-        background: white;
-        box-shadow: 0 5px 15px #00000025;
-    }
+        .display-menu-content {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            z-index: 1000;
+            min-width: 115px;
+            border-radius: 5px;
+            background: white;
+            box-shadow: 0 5px 15px #00000025;
+        }
 
-    .display-menu-content.show {
-        display: block;
-    }
+        .display-menu-content.show {
+            display: block;
+        }
 
-    .logout-button {
-        display: block;
-        padding: 8px 10px;
-        border-radius: 3px;
-        color: #b42318;
-        text-decoration: none;
-        font-size: 11px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
+        .logout-button {
+            display: block;
+            padding: 8px 10px;
+            border-radius: 3px;
+            color: #b42318;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
 
-    .logout-button:hover {
-        background: #fff1f0;
-    }
+        .logout-button:hover {
+            background: #b42318;
+            color: rgb(255, 255, 255);
+        }
 
-        /* LAYOUT */
+        /* ================================================
+           LAYOUT
+        ================================================ */
 
         .display-main {
             height: calc(100vh - 120px);
@@ -188,7 +192,9 @@
             min-height: 0;
         }
 
-        /* JAM */
+        /* ================================================
+           JAM
+        ================================================ */
 
         .info-card {
             padding: 15px 17px 14px;
@@ -222,7 +228,9 @@
             font-size: 11px;
         }
 
-        /* GRUP AKTIF */
+        /* ================================================
+           GRUP AKTIF
+        ================================================ */
 
         .group-card {
             display: flex;
@@ -238,25 +246,28 @@
 
         .group-caption {
             margin-bottom: 4px;
-            color: var(--muted);
-            font-size: 9px;
+            font-size: 12px;
             font-weight: 700;
             letter-spacing: .5px;
         }
 
         .group-name {
-            font-size: 12px;
+            font-size: 10px;
             font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--muted);
         }
 
         .group-value {
             color: var(--green);
-            font-size: 9px;
+            font-size: 10px;
             font-weight: 700;
             white-space: nowrap;
         }
 
-        /* KARTU INSTANSI */
+        /* ================================================
+           KARTU INSTANSI
+        ================================================ */
 
         .agency-list {
             position: relative;
@@ -366,7 +377,9 @@
             color: #198754;
         }
 
-        /* PANEL ANTREAN */
+        /* ================================================
+           PANEL ANTREAN
+        ================================================ */
 
         .queue-panel {
             display: flex;
@@ -381,72 +394,94 @@
 
         .queue-heading {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            padding: 17px 19px;
-            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            padding: 12px 19px;
+            background: white;
         }
 
         .queue-title {
             color: var(--navy);
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
         }
 
-        .queue-subtitle {
-            margin-top: 4px;
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 400;
-        }
-
-        .queue-count {
-            display: flex;
-            align-items: baseline;
-            gap: 5px;
-            padding-left: 12px;
-            border-left: 2px solid var(--yellow);
-            color: var(--muted);
-            font-size: 11px;
-            white-space: nowrap;
-        }
-
-        .queue-count strong {
-            color: var(--navy);
-            font-size: 18px;
-        }
-
-        /*
-         * DUA TABEL COMPACT
-         * 4 ANTREAN PER TABEL
-         * TANPA SCROLL
-         */
+        /* ================================================
+           DUA TABEL
+        ================================================ */
 
         .queue-columns {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-rows: minmax(0, 1fr);
+            gap: 9px;
             flex: 1;
             min-height: 0;
-            padding: 12px;
-            background: #f7f9fd;
-            align-content: start;
+            padding: 0 14px 14px;
+            background: white;
+            align-items: stretch;
+            box-sizing: border-box;
         }
 
         .queue-table-wrap {
+            display: flex;
+            flex-direction: column;
             min-width: 0;
-            height: fit-content;
-            overflow: visible;
+            min-height: 0;
+            height: 100%;
+            overflow: hidden;
             border: 1px solid #dfe7f5;
-            border-radius: 9px;
+            border-radius: 10px;
             background: white;
+            box-sizing: border-box;
         }
+
+        /* ================================================
+           HEADING KELOMPOK
+        ================================================ */
+
+        .queue-group-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 7px;
+            flex-shrink: 0;
+            background: #EAF1FA;
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .7px;
+            border: 1.5px solid #EAF1FA;
+            border-radius: 3px;
+        }
+
+        .queue-group-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--yellow);
+            flex-shrink: 0;
+        }
+
+        /* ================================================
+           TABEL
+        ================================================ */
 
         .queue-table {
             width: 100%;
+            height: auto;
             border-collapse: collapse;
             table-layout: fixed;
+        }
+
+        .queue-table th,
+        .queue-table td {
+            text-align: center;
+            vertical-align: middle;
+            padding-left: 0;
+            padding-right: 0;
+            box-sizing: border-box;
         }
 
         .queue-table thead {
@@ -458,24 +493,108 @@
             padding: 10px 6px;
             font-size: 11px;
             text-align: center;
+            vertical-align: middle;
+        }
+
+        .queue-table th:nth-child(1),
+        .queue-table td:nth-child(1) {
+            width: 32%;
+        }
+
+        .queue-table th:nth-child(2),
+        .queue-table td:nth-child(2) {
+            width: 32%;
+        }
+
+        .queue-table th:nth-child(3),
+        .queue-table td:nth-child(3) {
+            width: 36%;
         }
 
         .queue-table td {
-            padding: 8px 6px;
+            height: 38px;
+            padding: 4px 6px;
             font-size: 11px;
             line-height: 1.2;
             text-align: center;
+            vertical-align: middle;
             border-bottom: 1px solid #edf1f7;
             overflow-wrap: anywhere;
+            box-sizing: border-box;
         }
 
         .queue-table tbody tr:nth-child(even) {
             background: #f2f6fd;
         }
 
+        .queue-table tbody tr {
+            height: 32px;
+        }
+
         .queue-number {
             color: var(--blue);
             font-weight: 800;
+        }
+
+        /* Antrean biasa */
+
+        .queue-number-content.is-normal {
+            transform: translateY(-5px);
+        }
+
+        /* Antrean prioritas */
+
+        .queue-number-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .queue-number-value {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .priority-label {
+            display: block;
+            min-height: 8px;
+            font-size: 8px;
+            font-weight: 600;
+            line-height: 8px;
+            color: #748198;
+            white-space: nowrap;
+        }
+
+        .queue-empty {
+            padding: 20px 8px !important;
+            color: var(--muted) !important;
+        }
+
+        /* ================================================
+           RESPONSIVE TABEL
+        ================================================ */
+
+        @media (max-width: 600px) {
+            .queue-columns {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+                padding: 7px;
+            }
+
+            .queue-group-title {
+                padding: 8px 3px;
+                font-size: 10px;
+            }
+
+            .queue-table th,
+            .queue-table td {
+                padding: 7px 3px;
+                font-size: 9px;
+            }
         }
 
         /*
@@ -512,7 +631,9 @@
             color: var(--muted) !important;
         }
 
-        /* RINGKASAN */
+        /* ================================================
+           RINGKASAN
+        ================================================ */
 
         .summary-panel {
             flex-shrink: 0;
@@ -523,7 +644,27 @@
         }
 
         .summary-header {
+            position: relative;
             margin-bottom: 10px;
+            min-height: 18px;
+        }
+
+        .summary-group-badge {
+            position: absolute;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 16px;
+            border: 1px solid #f4c735;
+            border-radius: 20px;
+            background: #66491b;
+            color: #fff7e9;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
         }
 
         .summary-title {
@@ -534,9 +675,9 @@
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 9px;
-            max-height: 24vh;
+            max-height: 16vh;
             overflow: auto;
         }
 
@@ -549,7 +690,7 @@
         }
 
         .summary-agency {
-            padding: 9px 4px;
+            padding: 8px 3px;
             background: #f4c735;
             color: #483600;
             font-size: 10px;
@@ -562,7 +703,7 @@
         }
 
         .summary-cell {
-            padding: 8px 3px;
+            padding: 10px 2px;
         }
 
         .summary-cell + .summary-cell {
@@ -572,16 +713,18 @@
         .summary-cell-label {
             margin-bottom: 4px;
             color: var(--muted);
-            font-size: 9px;
+            font-size: 8px;
         }
 
         .summary-cell-value {
             color: var(--navy);
-            font-size: 19px;
+            font-size: 17px;
             font-weight: 800;
         }
 
-        /* FOOTER */
+        /* ================================================
+           FOOTER
+        ================================================ */
 
         .display-footer {
             display: flex;
@@ -598,7 +741,9 @@
             white-space: nowrap;
         }
 
-        /* POPUP TES SUARA */
+        /* ================================================
+           POPUP TES SUARA
+        ================================================ */
 
         .audio-popup {
             position: fixed;
@@ -665,7 +810,9 @@
             cursor: wait;
         }
 
-        /* RESPONSIVE */
+        /* ================================================
+           RESPONSIVE LAYOUT
+        ================================================ */
 
         @media (max-width: 1000px) {
             body {
@@ -794,616 +941,809 @@
 
 <body>
 
-<header class="display-header">
+    <header class="display-header">
 
-    <div class="header-logos">
-        <img
-            class="header-logo"
-            src="<?= base_url('assets/images/logokota.png') ?>"
-            alt="Logo Kota Tangerang"
-        >
-
-        <img
-            class="header-logo"
-            src="<?= base_url('assets/images/mpp2.png') ?>"
-            alt="Logo MPP"
-        >
-    </div>
-
-    <div class="header-title">
-        MAL PELAYANAN PUBLIK
-        <span>KOTA TANGERANG</span>
-    </div>
-
-<div class="header-actions">
-
-    <div class="display-label">
-        Display:
-        <strong id="kelompokLabel">Memuat...</strong>
-    </div>
-
-    <div class="display-menu">
-
-        <button
-            type="button"
-            class="display-menu-button"
-            id="displayMenuButton"
-            aria-label="Menu Display"
-            aria-expanded="false"
-        >
-            ⋮
-        </button>
-
-        <div
-            class="display-menu-content"
-            id="displayMenuContent"
-        >
-            <a
-                class="logout-button"
-                href="<?= site_url('subdisplay') ?>"
-                 onclick="return confirm('Yakin ingin keluar?')"
+        <div class="header-logos">
+            <img
+                class="header-logo"
+                src="<?= base_url('assets/logokota.png') ?>"
+                alt="Logo Kota Tangerang"
             >
-                Logout
-            </a>
+
+            <img
+                class="header-logo"
+                src="<?= base_url('assets/mpp2.png') ?>"
+                alt="Logo MPP"
+            >
         </div>
 
-    </div>
-
-</div>
-
-</header>
-
-<main class="display-main">
-
-    <section class="left-column">
-
-        <div class="info-card">
-            <div class="city-label">
-                Kota Tangerang
-            </div>
-
-            <div
-                class="digital-clock"
-                id="digitalClock"
-            >
-                --:--:-- WIB
-            </div>
-
-            <div
-                class="digital-date"
-                id="digitalDate"
-            >
-                -
-            </div>
+        <div class="header-title">
+            MAL PELAYANAN PUBLIK
+            <span>KOTA TANGERANG</span>
         </div>
 
-        <div class="group-card">
-            <div>
-                <div class="group-caption">
-                    LAYAR SUBDISPLAY AKTIF
+        <div class="header-actions">
+
+            <div class="display-label">
+                SubDisplay:
+                <strong id="kelompokLabel">Memuat...</strong>
+            </div>
+
+            <div class="display-menu">
+
+                <button
+                    type="button"
+                    class="display-menu-button"
+                    id="displayMenuButton"
+                    aria-label="Menu Display"
+                    aria-expanded="false"
+                >
+                    ⋮
+                </button>
+
+                <div
+                    class="display-menu-content"
+                    id="displayMenuContent"
+                >
+                    <a
+                        class="logout-button"
+                        href="<?= site_url('subdisplay') ?>"
+                        onclick="return confirm('Yakin ingin keluar?')"
+                    >
+                        Logout
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main class="display-main">
+
+        <section class="left-column">
+
+            <div class="info-card">
+                <div class="city-label">
+                    Kota Tangerang
                 </div>
 
                 <div
-                    class="group-name"
-                    id="grupLabel"
+                    class="digital-clock"
+                    id="digitalClock"
                 >
-                    Memuat...
+                    --:--:-- WIB
+                </div>
+
+                <div
+                    class="digital-date"
+                    id="digitalDate"
+                >
+                    -
                 </div>
             </div>
 
-            <span class="group-value">
-                ● LIVE
-            </span>
-        </div>
-
-        <div
-            class="agency-list"
-            id="agencyList"
-        >
-            <div
-                class="agency-track"
-                id="agencyTrack"
-            ></div>
-        </div>
-
-    </section>
-
-    <section class="right-column">
-
-        <section class="queue-panel">
-
-            <div class="queue-heading">
-                <div class="queue-title">
-                    Daftar Antrean
-
-                    <div class="queue-subtitle">
-                        Informasi antrean layanan hari ini
-                    </div>
-                </div>
-
-                <div class="queue-count">
-                    <strong id="queueCount">0</strong>
-                    <span>antrean</span>
-                </div>
-            </div>
-
-            <div class="queue-columns">
-
-                <div class="queue-table-wrap">
-                    <table class="queue-table">
-                        <thead>
-                            <tr>
-                                <th>Nomor</th>
-                                <th>Jam</th>
-                                <th>Instansi / Loket</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="queueLeft"></tbody>
-                    </table>
-                </div>
-
-                <div class="queue-table-wrap">
-                    <table class="queue-table">
-                        <thead>
-                            <tr>
-                                <th>Nomor</th>
-                                <th>Jam</th>
-                                <th>Instansi / Loket</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="queueRight"></tbody>
-                    </table>
-                </div>
-
-            </div>
-
-        </section>
-
-        <section class="summary-panel">
-
-            <div class="summary-header">
-                <div class="summary-title">
-                    Ringkasan Antrean Instansi
-                </div>
-            </div>
-
-            <div
-                class="summary-grid"
-                id="summaryGrid"
-            ></div>
-
-        </section>
-
-    </section>
-
-</main>
-
-<footer class="display-footer">
-    SELAMAT DATANG DI MAL PELAYANAN PUBLIK KOTA TANGERANG
-    &nbsp; | &nbsp;
-    PELAYANAN AKTIF PUKUL 08.00–15.00 WIB
-    &nbsp; | &nbsp;
-    MOHON MENUNGGU NOMOR ANTREAN ANDA DIPANGGIL
-</footer>
-
-
-<script>
-'use strict';
-
-/*
-|--------------------------------------------------------------------------
-| KONFIGURASI
-|--------------------------------------------------------------------------
-*/
-
-const GRUP_ID = <?= (int) ($grupId ?? 0) ?>;
-
-const API_URL = <?= json_encode(
-    site_url('subdisplay/grup/' . (int) ($grupId ?? 0)),
-    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
-) ?>;
-
-const LOGO_BASE = <?= json_encode(
-    base_url('assets/'),
-    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
-) ?>;
-
-const INITIAL_DATA = <?= json_encode(
-    $initialData ?? [],
-    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
-) ?>;
-
-let polling = false;
-
-/*
-|--------------------------------------------------------------------------
-| HELPER
-|--------------------------------------------------------------------------
-*/
-
-const $ = (id) => document.getElementById(id);
-
-function esc(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    })[char]);
-}
-
-function getLogo(logo) {
-    if (!logo) {
-        return LOGO_BASE + 'logokota.png';
-    }
-
-    const value = String(logo).trim();
-
-    if (/^https?:\/\//i.test(value)) {
-        return value;
-    }
-
-    if (value.startsWith('/')) {
-        return value;
-    }
-
-    return LOGO_BASE + value.split('/').pop();
-}
-
-/*
-|--------------------------------------------------------------------------
-| JAM DAN TANGGAL
-|--------------------------------------------------------------------------
-*/
-
-function updateClock() {
-    const now = new Date();
-
-    const time = new Intl.DateTimeFormat('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    }).format(now);
-
-    const date = new Intl.DateTimeFormat('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        weekday: 'long',
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric'
-    }).format(now);
-
-    if ($('digitalClock')) {
-        $('digitalClock').textContent = time + ' WIB';
-    }
-
-    if ($('digitalDate')) {
-        $('digitalDate').textContent = date;
-    }
-}
-
-/*
-|--------------------------------------------------------------------------
-| KARTU INSTANSI
-|--------------------------------------------------------------------------
-*/
-
-function renderCards(instansi) {
-    const track = $('agencyTrack');
-    const list = $('agencyList');
-
-    if (!track || !list) return;
-
-    if (!Array.isArray(instansi) || instansi.length === 0) {
-        track.innerHTML = `
-            <div class="agency-card">
-                <div class="agency-info">
-                    Belum ada instansi pada grup ini.
-                </div>
-            </div>
-        `;
-
-        list.classList.add('is-static');
-        return;
-    }
-
-    const cards = instansi.map((item) => {
-        const nama = item.nama_instansi || item.nama || 'Instansi';
-
-        const nomor =
-            item.nomor ||
-            item.panggilan?.nomor_antrean ||
-            '-';
-
-        const sedangDipanggil = nomor !== '-';
-
-        return `
-            <div class="agency-card ${sedangDipanggil ? 'has-queue' : ''}">
-                <div class="agency-logo-box">
-                    <img
-                        src="${esc(getLogo(item.logo))}"
-                        alt="${esc(nama)}"
-                        onerror="this.onerror=null;this.src='${esc(LOGO_BASE)}logokota.png';"
+            <div class="group-card">
+                <div>
+                    <div
+                        class="group-name"
+                        id="grupLabel"
                     >
-                </div>
-
-                <div class="agency-info">
-                    <div class="agency-name">
-                        ${esc(nama)}
+                        Memuat...
                     </div>
-
-                    <div class="agency-call-label">
-                        ${sedangDipanggil ? 'Nomor dipanggil' : 'Belum ada panggilan'}
-                    </div>
-
-                    <div class="agency-number">
-                        ${esc(nomor)}
+                    
+                    <div class="group-caption">
+                        ANTREAN YANG SEDANG DILAYANI
                     </div>
                 </div>
+
+                <span class="group-value">
+                    ● LIVE
+                </span>
             </div>
-        `;
-    }).join('');
 
-    // Duplikasi kartu untuk animasi berjalan.
-    track.innerHTML = cards + cards;
-
-    list.classList.toggle('is-static', instansi.length < 2);
-}
-
-/*
-|--------------------------------------------------------------------------
-| TABEL ANTREAN
-|--------------------------------------------------------------------------
-*/
-
-function renderQueueRows(rows) {
-    if (!Array.isArray(rows) || rows.length === 0) {
-        return `
-            <tr>
-                <td colspan="3" class="queue-empty">
-                    Belum ada antrean menunggu
-                </td>
-            </tr>
-        `;
-    }
-
-    return rows.map((item) => {
-        const nomor =
-            item.nomor_antrean ||
-            item.nomor ||
-            '-';
-
-        const jam = item.jam || '-';
-
-        const instansi =
-            item.nama_instansi ||
-            item.instansi ||
-            '-';
-
-        const prioritas = item.prioritas == 1 || item.prioritas === true;
-
-        return `
-            <tr>
-                <td class="queue-number">
-                    <div class="queue-number-content">
-                        <span class="queue-number-value">
-                            ${esc(nomor)}
-                        </span>
-
-                        ${prioritas ? `
-                            <span class="priority-label">
-                                PRIORITAS
-                            </span>
-                        ` : ''}
-                    </div>
-                </td>
-
-                <td>${esc(jam)}</td>
-
-                <td>${esc(instansi)}</td>
-            </tr>
-        `;
-    }).join('');
-}
-
-function renderQueue(rows) {
-    const left = $('queueLeft');
-    const right = $('queueRight');
-
-    if (!left || !right) return;
-
-    const antrean = Array.isArray(rows) ? rows : [];
-
-    // Maksimal 8 antrean ditampilkan.
-    const tampil = antrean.slice(0, 8);
-
-    left.innerHTML = renderQueueRows(tampil.slice(0, 4));
-    right.innerHTML = renderQueueRows(tampil.slice(4, 8));
-
-    if ($('queueCount')) {
-        $('queueCount').textContent = antrean.length;
-    }
-}
-
-/*
-|--------------------------------------------------------------------------
-| RINGKASAN
-|--------------------------------------------------------------------------
-*/
-
-function renderSummary(ringkasan) {
-    const grid = $('summaryGrid');
-
-    if (!grid) return;
-
-    if (!Array.isArray(ringkasan) || ringkasan.length === 0) {
-        grid.innerHTML = `
-            <div class="summary-item">
-                <div class="summary-agency">Belum ada data</div>
+            <div
+                class="agency-list"
+                id="agencyList"
+            >
+                <div
+                    class="agency-track"
+                    id="agencyTrack"
+                ></div>
             </div>
-        `;
-        return;
-    }
 
-    grid.innerHTML = ringkasan.map((item) => {
-        const nama = item.nama_instansi || 'Instansi';
+        </section>
 
-        return `
-            <div class="summary-item">
-                <div class="summary-agency">
-                    ${esc(nama)}
+        <section class="right-column">
+
+            <section class="queue-panel">
+
+                <div class="queue-heading">
+                    <div class="queue-title">
+                        Daftar Antrean Hari Ini
+                    </div>
                 </div>
 
-                <div class="summary-data">
-                    <div class="summary-cell">
-                        <div class="summary-cell-label">Menunggu</div>
-                        <div class="summary-cell-value">
-                            ${Number(item.menunggu || 0)}
+                <div class="queue-columns">
+
+                    <!-- TABEL KELOMPOK 1 -->
+
+                    <div class="queue-table-wrap">
+                        <div class="queue-group-title">
+                            KELOMPOK 1
+                        </div>
+
+                        <table class="queue-table">
+                            <thead>
+                                <tr>
+                                    <th>Nomor</th>
+                                    <th>Jam</th>
+                                    <th>Instansi / Loket</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="queueLeft"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- TABEL KELOMPOK 1 -->
+
+                    <div class="queue-table-wrap">
+                        <div class="queue-group-title">
+                            KELOMPOK 2
+                        </div>
+
+                        <table class="queue-table">
+                            <thead>
+                                <tr>
+                                    <th>Nomor</th>
+                                    <th>Jam</th>
+                                    <th>Instansi / Loket</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="queueRight"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="summary-panel">
+
+                <div class="summary-header">
+                    <div class="summary-title">
+                        Ringkasan Nomor Antrean Instansi
+                    </div>
+
+                    <div
+                        class="summary-group-badge"
+                        id="summaryGroupLabel"
+                    >
+                        Memuat...
+                    </div>
+                </div>
+
+                <div
+                    class="summary-grid"
+                    id="summaryGrid"
+                ></div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer class="display-footer">
+        SELAMAT DATANG DI MAL PELAYANAN PUBLIK KOTA TANGERANG
+        &nbsp; | &nbsp;
+        PELAYANAN AKTIF PUKUL 08.00–15.00 WIB
+        &nbsp; | &nbsp;
+        MOHON MENUNGGU NOMOR ANTREAN ANDA DIPANGGIL
+    </footer>
+
+    <script>
+        'use strict';
+
+        /*
+        |--------------------------------------------------------------------------
+        | KONFIGURASI
+        |--------------------------------------------------------------------------
+        */
+
+        const GRUP_ID = <?= (int) ($grupId ?? 0) ?>;
+
+        const API_URL = <?= json_encode(
+            site_url('subdisplay/grup/' . (int) ($grupId ?? 0)),
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+        ) ?>;
+
+        const LOGO_BASE = <?= json_encode(
+            base_url('assets/'),
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+        ) ?>;
+
+        const INITIAL_DATA = <?= json_encode(
+            $initialData ?? [],
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+        ) ?>;
+
+        let polling = false;
+
+        /*
+        |--------------------------------------------------------------------------
+        | HELPER
+        |--------------------------------------------------------------------------
+        */
+
+        const $ = (id) => document.getElementById(id);
+
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[char]);
+        }
+
+        function getLogo(logo) {
+            if (!logo) {
+                return LOGO_BASE + 'logokota.png';
+            }
+
+            const value = String(logo).trim();
+
+            if (/^https?:\/\//i.test(value)) {
+                return value;
+            }
+
+            if (value.startsWith('/')) {
+                return value;
+            }
+
+            return LOGO_BASE + value.split('/').pop();
+        }
+
+        function norm(value) {
+            return String(value ?? '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toUpperCase()
+                .replace(/[^A-Z0-9]+/g, ' ')
+                .trim();
+        }
+
+        const logoMap = {
+            'ATR BPN': 'atr bpn.png',
+            'BANK BANTEN': 'bank banten.png',
+            'BANK BJB': 'bank bjb.png',
+            'BAPENDA': 'bapenda.jpg',
+            'BAZNAS': 'baznas.png',
+            'BNN': 'bnn-logo.png',
+            'BPJS KESEHATAN': 'BPJS Kesehatan.png',
+            'BPJS KETENAGAKERJAAN': 'BPJS Ketenagakerjaan.png',
+            'BPJS TK': 'BPJS Ketenagakerjaan.png',
+            'BPOM': 'BPOM.png',
+            'DISNAKER': 'disnaker.png',
+            'DITJEN AHU': 'ditjen ahu.jpg',
+            'KEJARI': 'kejari.png',
+            'PDAM': 'PDAM.png',
+            'PENGADILAN AGAMA': 'pengadilan agama.jpg',
+            'PLN': 'PLN.png',
+            'POLRES': 'polres.png',
+            'PT POS INDONESIA': 'PT POS INDONESIA.jpg',
+            'SAMSAT': 'samsat2.png',
+            'TASPEN': 'taspen.png'
+        };
+
+        function resolveFile(map, name) {
+            return map[norm(name)] || null;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | JAM DAN TANGGAL
+        |--------------------------------------------------------------------------
+        */
+
+        function updateClock() {
+            const now = new Date();
+
+            const time = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).format(now);
+
+            const date = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                weekday: 'long',
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            }).format(now);
+
+            if ($('digitalClock')) {
+                $('digitalClock').textContent = time + ' WIB';
+            }
+
+            if ($('digitalDate')) {
+                $('digitalDate').textContent = date;
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | KARTU INSTANSI
+        |--------------------------------------------------------------------------
+        */
+
+        function renderCards(instansi) {
+            const track = $('agencyTrack');
+
+            if (!track) return;
+
+            if (!Array.isArray(instansi) || instansi.length === 0) {
+                const html = `
+                    <div class="agency-card">
+                        <div class="agency-info">
+                            Belum ada instansi pada grup ini.
                         </div>
                     </div>
+                `;
 
-                    <div class="summary-cell">
-                        <div class="summary-cell-label">Total</div>
-                        <div class="summary-cell-value">
-                            ${Number(item.total || 0)}
+                if (track.dataset.html !== html) {
+                    track.dataset.html = html;
+                    track.innerHTML = html;
+                }
+
+                $('agencyList').classList.add('is-static');
+                return;
+            }
+
+            const cards = instansi.map(item => {
+                const nama = item.nama_instansi || item.nama || 'Instansi';
+                const namaLogo = resolveFile(logoMap, nama);
+
+                const logoUrl = namaLogo
+                    ? LOGO_BASE + encodeURIComponent(namaLogo)
+                    : getLogo(item.logo);
+
+                const nomor =
+                    item.nomor ||
+                    item.panggilan?.nomor_antrean ||
+                    '-';
+
+                const sedangDipanggil = nomor !== '-';
+
+                return `
+                    <div class="agency-card ${sedangDipanggil ? 'has-queue' : ''}">
+                        <div class="agency-logo-box">
+                            <img
+                                src="${esc(logoUrl)}"
+                                alt="${esc(nama)}"
+                                onerror="this.onerror=null;this.src='${esc(LOGO_BASE)}logokota.png';"
+                            >
+                        </div>
+
+                        <div class="agency-info">
+                            <div class="agency-name">
+                                ${esc(nama)}
+                            </div>
+
+                            <div class="agency-call-label">
+                                ${sedangDipanggil ? 'Nomor dipanggil' : 'Belum ada panggilan'}
+                            </div>
+
+                            <div class="agency-number">
+                                ${esc(nomor)}
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
+                `;
+            }).join('');
 
-/*
-|--------------------------------------------------------------------------
-| RENDER SELURUH DATA
-|--------------------------------------------------------------------------
-*/
+            // Sama seperti Display: jangan render ulang jika tidak berubah.
+            if (track.dataset.html === cards) {
+                return;
+            }
 
-function render(data) {
-    if (!data || typeof data !== 'object') return;
+            track.dataset.html = cards;
+            track.innerHTML = cards;
 
-    const grupAktif = data.grup_aktif || {};
+            const list = $('agencyList');
 
-    if ($('grupLabel')) {
-        $('grupLabel').textContent =
-            grupAktif.nama_grup || 'Subdisplay';
-    }
+            list.classList.add('is-static');
 
-    if ($('kelompokLabel')) {
-        // Tidak menampilkan nama kelompok.
-        $('kelompokLabel').textContent =
-            grupAktif.nama_grup || 'Subdisplay';
-    }
+            track.style.animationDuration = '';
 
-    renderCards(data.instansi || []);
-    renderQueue(data.antrean || []);
-    renderSummary(data.ringkasan || []);
-}
+            if (instansi.length > 1) {
+                const originalCards = [...track.children];
 
-/*
-|--------------------------------------------------------------------------
-| AMBIL DATA DARI API
-|--------------------------------------------------------------------------
-*/
+                for (const card of originalCards) {
+                    const clone = card.cloneNode(true);
 
-async function loadData() {
-    if (polling || !GRUP_ID) return;
+                    clone.setAttribute(
+                        'aria-hidden',
+                        'true'
+                    );
 
-    polling = true;
+                    track.appendChild(clone);
+                }
 
-    try {
-        const response = await fetch(API_URL, {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json'
-            },
-            cache: 'no-store'
+                track.style.animationDuration =
+                    Math.max(
+                        10,
+                        instansi.length * 2
+                    ) + 's';
+
+                requestAnimationFrame(() => {
+                    if (track.dataset.html !== cards) {
+                        return;
+                    }
+
+                    list.classList.toggle(
+                        'is-static',
+                        track.scrollHeight / 2
+                            <= list.clientHeight + 8
+                    );
+                });
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | TABEL ANTREAN
+        |--------------------------------------------------------------------------
+        */
+
+        function renderQueueRows(rows) {
+            if (!Array.isArray(rows) || rows.length === 0) {
+                return `
+                    <tr>
+                        <td colspan="3" class="queue-empty">
+                            Belum ada antrean menunggu
+                        </td>
+                    </tr>
+                `;
+            }
+
+            return rows.map((item) => {
+                const nomor = item.nomor_antrean
+                    ?? item.nomor
+                    ?? '-';
+
+                const jam = item.jam || '-';
+
+                const instansi = item.instansi
+                    || item.nama_instansi
+                    || '-';
+
+                const jenisAntrean = String(
+                    item.jenis_antrean || ''
+                ).trim().toUpperCase();
+
+                const prioritas =
+                    jenisAntrean === 'PRIORITAS' ||
+                    item.prioritas === true ||
+                    item.prioritas === 1 ||
+                    item.prioritas === '1';
+
+                return `
+                    <tr>
+                        <td class="queue-number">
+                            <div class="queue-number-content">
+                                <span class="queue-number-value">
+                                    ${esc(nomor)}
+                                </span>
+
+                                ${prioritas ? `
+                                    <span class="priority-label">
+                                        PRIORITAS
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </td>
+
+                        <td>${esc(jam)}</td>
+
+                        <td>${esc(instansi)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderQueue(antrean, daftarGrup) {
+            const left = $('queueLeft');
+            const right = $('queueRight');
+
+            if (!left || !right) return;
+
+            const dataAntrean = Array.isArray(antrean) ? antrean : [];
+            const dataGrup = Array.isArray(daftarGrup) ? daftarGrup : [];
+
+            const isPrioritas = row => {
+                const jenis = String(
+                    row.jenis_antrean || ''
+                ).trim().toUpperCase();
+
+                return (
+                    jenis === 'PRIORITAS' ||
+                    row.prioritas === true ||
+                    row.prioritas === 1 ||
+                    row.prioritas === '1'
+                );
+            };
+
+            const kelompokPerGrup = new Map(
+                dataGrup.map(grup => [
+                    Number(grup.id),
+                    Number(grup.kelompok_id)
+                ])
+            );
+
+            const antreanKiri = dataAntrean.filter(row =>
+                kelompokPerGrup.get(Number(row.grup_id)) === 1
+            );
+
+            const antreanKanan = dataAntrean.filter(row =>
+                kelompokPerGrup.get(Number(row.grup_id)) === 2
+            );
+
+            const urutkanAntrean = (a, b) => {
+                const prioritasA = isPrioritas(a);
+                const prioritasB = isPrioritas(b);
+
+                if (prioritasA !== prioritasB) {
+                    return prioritasA ? -1 : 1;
+                }
+
+                const waktuA = String(a.waktu_masuk || a.jam || '');
+                const waktuB = String(b.waktu_masuk || b.jam || '');
+
+                const hasil = waktuA.localeCompare(waktuB);
+
+                if (hasil !== 0) return hasil;
+
+                return Number(a.riwayat_layanan_id || 0)
+                    - Number(b.riwayat_layanan_id || 0);
+            };
+
+            antreanKiri.sort(urutkanAntrean);
+            antreanKanan.sort(urutkanAntrean);
+
+            const jumlahBarisTampil = rows => {
+                const jumlahPrioritas = rows.filter(isPrioritas).length;
+
+                if (jumlahPrioritas >= 4) return 2;
+                if (jumlahPrioritas >= 2) return 3;
+
+                return 4;
+            };
+
+            left.innerHTML = renderQueueRows(
+                antreanKiri.slice(0, jumlahBarisTampil(antreanKiri))
+            );
+
+            right.innerHTML = renderQueueRows(
+                antreanKanan.slice(0, jumlahBarisTampil(antreanKanan))
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | RINGKASAN
+        |--------------------------------------------------------------------------
+        */
+
+        function renderSummary(instansi, antrean) {
+            const grid = $('summaryGrid');
+
+            if (!grid) return;
+
+            if (!Array.isArray(instansi) || instansi.length === 0) {
+                grid.innerHTML = `
+                    <div class="summary-item">
+                        <div class="summary-agency">Belum ada data</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const summaryHtml = instansi.map(item => {
+                const sedangDilayani = item.nomor || '—';
+
+                const antreanSelanjutnya = antrean.find(row =>
+                    Number(row.instansi_id) === Number(item.id)
+                );
+
+                const nomorSelanjutnya = antreanSelanjutnya
+                    ? antreanSelanjutnya.nomor_antrean
+                    : '—';
+
+                return `
+                    <div class="summary-item">
+                        <div class="summary-agency">
+                            ${esc(item.nama_instansi || 'Instansi')}
+                        </div>
+
+                        <div class="summary-data">
+                            <div class="summary-cell">
+                                <div class="summary-cell-label">
+                                    Sedang Dilayani
+                                </div>
+
+                                <div class="summary-cell-value">
+                                    ${esc(sedangDilayani)}
+                                </div>
+                            </div>
+
+                            <div class="summary-cell">
+                                <div class="summary-cell-label">
+                                    Antrean Selanjutnya
+                                </div>
+
+                                <div class="summary-cell-value">
+                                    ${esc(nomorSelanjutnya)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (grid.dataset.html !== summaryHtml) {
+                grid.dataset.html = summaryHtml;
+                grid.innerHTML = summaryHtml;
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | RENDER SELURUH DATA
+        |--------------------------------------------------------------------------
+        */
+
+        function render(data) {
+            if (!data || typeof data !== 'object') return;
+
+            const grupAktif = data.grup_aktif || {};
+
+            if ($('grupLabel')) {
+                $('grupLabel').textContent =
+                    grupAktif.nama_grup || 'Subdisplay';
+            }
+
+            if ($('summaryGroupLabel')) {
+                $('summaryGroupLabel').textContent =
+                    grupAktif.nama_grup || 'Subdisplay';
+            }
+
+            if ($('kelompokLabel')) {
+                // Tidak menampilkan nama kelompok.
+                $('kelompokLabel').textContent =
+                    grupAktif.nama_grup || 'Subdisplay';
+            }
+
+            renderCards(data.instansi || []);
+
+            renderQueue(
+                Array.isArray(data.antrean) ? [...data.antrean] : [],
+                Array.isArray(data.grup) ? data.grup : []
+            );
+
+            renderSummary(
+                data.instansi || [],
+                data.antrean || []
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | AMBIL DATA DARI API
+        |--------------------------------------------------------------------------
+        */
+
+        async function loadData() {
+            if (polling || !GRUP_ID) return;
+
+            polling = true;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+
+                const result = await response.json();
+
+                if (result.status === true && result.data) {
+                    render(result.data);
+                } else {
+                    console.warn('API tidak mengembalikan data:', result);
+                }
+
+            } catch (error) {
+                console.error('Gagal mengambil data subdisplay:', error);
+            } finally {
+                polling = false;
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | MENU DISPLAY
+        |--------------------------------------------------------------------------
+        */
+
+        function setupMenu() {
+            const button = $('displayMenuButton');
+            const content = $('displayMenuContent');
+
+            if (!button || !content) return;
+
+            button.addEventListener('click', function () {
+                const isOpen = content.classList.toggle('show');
+
+                button.setAttribute(
+                    'aria-expanded',
+                    isOpen ? 'true' : 'false'
+                );
+            });
+
+            document.addEventListener('click', function (event) {
+                if (
+                    !button.contains(event.target) &&
+                    !content.contains(event.target)
+                ) {
+                    content.classList.remove('show');
+                    button.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | JALANKAN DISPLAY
+        |--------------------------------------------------------------------------
+        */
+
+        document.addEventListener('DOMContentLoaded', function () {
+            updateClock();
+            setupMenu();
+
+            // Tampilkan data awal dari controller.
+            if (
+                INITIAL_DATA &&
+                Object.keys(INITIAL_DATA).length > 0
+            ) {
+                render(INITIAL_DATA);
+            }
+
+            // Ambil data terbaru dari API.
+            loadData();
+
+            // Perbarui jam setiap detik.
+            setInterval(updateClock, 1000);
+
+            // Perbarui data antrean setiap 2,5 detik.
+            setInterval(loadData, 2500);
         });
+    </script>
 
-        if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-        }
-
-        const result = await response.json();
-
-        if (result.status === true && result.data) {
-            render(result.data);
-        } else {
-            console.warn('API tidak mengembalikan data:', result);
-        }
-
-    } catch (error) {
-        console.error('Gagal mengambil data subdisplay:', error);
-    } finally {
-        polling = false;
-    }
-}
-
-/*
-|--------------------------------------------------------------------------
-| MENU DISPLAY
-|--------------------------------------------------------------------------
-*/
-
-function setupMenu() {
-    const button = $('displayMenuButton');
-    const content = $('displayMenuContent');
-
-    if (!button || !content) return;
-
-    button.addEventListener('click', function () {
-        const isOpen = content.classList.toggle('show');
-
-        button.setAttribute(
-            'aria-expanded',
-            isOpen ? 'true' : 'false'
-        );
-    });
-
-    document.addEventListener('click', function (event) {
-        if (
-            !button.contains(event.target) &&
-            !content.contains(event.target)
-        ) {
-            content.classList.remove('show');
-            button.setAttribute('aria-expanded', 'false');
-        }
-    });
-}
-
-/*
-|--------------------------------------------------------------------------
-| JALANKAN DISPLAY
-|--------------------------------------------------------------------------
-*/
-
-document.addEventListener('DOMContentLoaded', function () {
-    updateClock();
-    setupMenu();
-
-    // Tampilkan data awal dari controller.
-    if (
-        INITIAL_DATA &&
-        Object.keys(INITIAL_DATA).length > 0
-    ) {
-        render(INITIAL_DATA);
-    }
-
-    // Ambil data terbaru dari API.
-    loadData();
-
-    // Perbarui jam setiap detik.
-    setInterval(updateClock, 1000);
-
-    // Perbarui data antrean setiap 2,5 detik.
-    setInterval(loadData, 2500);
-});
-</script>
 </body>
 </html>

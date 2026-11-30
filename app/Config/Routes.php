@@ -88,6 +88,13 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
         ['filter' => 'role:1']
     );
 
+    // Mengeluarkan Display dari sesi secara paksa
+    $routes->post(
+        'layar/logout/(:num)',
+        'AdminLayarController::logoutLayar/$1',
+        ['filter' => 'role:1']
+    );
+
     // Mengambil daftar IP akses
     $routes->get(
         'layar/ip',
@@ -486,43 +493,35 @@ $routes->group('petugas', ['filter' => 'auth'], static function ($routes) {
 
     // Akhir grup PETUGAS
 
-
     
+    // =========================================================
+    // LOGIN KIOSK
+    // =========================================================
+
+    $routes->get('kiosk/login',   'KioskAuthController::index');
+    $routes->post('kiosk/login',  'KioskAuthController::login');
+    $routes->post('kiosk/logout', 'KioskAuthController::logout', ['filter' => 'kioskauth']);
+
     // =========================================================
     // HALAMAN KIOSK MASYARAKAT
     // =========================================================
 
     $routes->get(
         'kiosk',
-        'MasyarakatController::kiosk'
+        'MasyarakatController::kiosk',
+        ['filter' => 'kioskauth']
     );
-
 
     // =========================================================
     // MASYARAKAT - API
     // =========================================================
 
-    $routes->group('masyarakat', static function ($routes) {
+    $routes->group('masyarakat', ['filter' => 'kioskauth'], static function ($routes) {
 
-        $routes->get(
-            'instansi',
-            'MasyarakatController::instansi'
-        );
-
-        $routes->get(
-            'kuota/(:num)',
-            'MasyarakatController::kuota/$1'
-        );
-
-        $routes->get(
-            'hari-libur',
-            'MasyarakatController::hariLibur'
-        );
-
-        $routes->post(
-            'antrean',
-            'MasyarakatController::ambilAntrean'
-        );
+        $routes->get('instansi', 'MasyarakatController::instansi');
+        $routes->get('kuota/(:num)', 'MasyarakatController::kuota/$1');
+        $routes->get('hari-libur', 'MasyarakatController::hariLibur');
+        $routes->post('antrean', 'MasyarakatController::ambilAntrean');
 
     });
 

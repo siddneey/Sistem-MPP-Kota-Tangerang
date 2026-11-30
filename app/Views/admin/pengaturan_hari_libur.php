@@ -119,27 +119,44 @@
     .pk-filter-grid {
         display: grid;
         grid-template-columns: minmax(180px, 1fr) 200px 200px auto;
+        align-items: end;
         gap: 12px;
+    }
+
+    .pk-filter-group label {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 6px;
     }
 
     .pk-filter input,
     .pk-filter select {
         width: 100%;
-        min-height: 40px;
-        border: 1px solid var(--border);
+        height: 39px;
+        border: 1px solid #dfe4ea;
         border-radius: 7px;
-        padding: 10px;
-        font-size: 12px;
+        padding: 0 10px;
+        font-size: 12.5px;
+    }
+
+    .pk-filter select {
+        padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+        background-color: var(--white);
+        color: #475467;
+        cursor: pointer;
     }
 
     .pk-search-btn {
+        align-self: end;
         background: var(--navy);
         color: white;
         border: 0;
         border-radius: 7px;
         padding: 9px 24px;
-        min-width: 140px;
-        min-height: 40px;
+        width: 140px;
+        height: 40px;
         font-size: 12px;
         font-weight: 600;
         white-space: nowrap;
@@ -156,20 +173,21 @@
         align-items: center;
         justify-content: space-between;
         gap: 15px;
-        padding: 18px 20px;
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--border);
     }
 
     .pk-table-head h2 {
         margin: 0;
         color: var(--navy);
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 700;
     }
 
     .pk-table-head p {
         margin: 5px 0 0;
         color: var(--muted);
-        font-size: 12px;
+        font-size: 11.5px;
     }
 
     /* TABEL */
@@ -200,6 +218,7 @@
         height: 52px;
         padding: 0 14px;
         background: #fafafa;
+        border-top: 1px solid var(--border);
         border-bottom: 1px solid var(--border);
         color: #64748b;
         text-align: center;
@@ -298,7 +317,7 @@
         font-weight: 700;
     }
 
-    /*Deskripsi Penggunaan Tanggal */
+    /* Deskripsi Penggunaan Tanggal */
     .petunjuk-tanggal {
         display: block;
         font-size: 11px;
@@ -318,7 +337,7 @@
     }
 
     .badge-national {
-        background:rgb(252, 235, 196);
+        background: rgb(252, 235, 196);
         color: #936b13;
     }
 
@@ -367,7 +386,7 @@
         color: #fff;
     }
 
-    /* Empty State dan Footer */
+    /* EMPTY STATE DAN FOOTER */
     .empty-content {
         padding: 45px 20px !important;
         text-align: center;
@@ -393,67 +412,236 @@
     }
 
     .table-footer {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        box-sizing: border-box;
+        gap: 12px;
         padding: 12px 15px;
         border-top: 1px solid var(--border);
         color: #98a2b3;
         font-size: 11px;
     }
 
+    .table-footer span:first-child {
+        flex: 0 0 auto;
+        margin-right: auto;
+        text-align: left;
+    }
+
+    .table-footer span:last-child {
+        flex: 0 1 auto;
+        margin-left: auto;
+        text-align: right;
+    }
+
+    /* PAGINATION */
+    .pagination-container {
+        display: none;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        padding: 12px 15px;
+        border-top: 1px solid var(--border);
+    }
+
+    .pagination-container.show {
+        display: flex;
+    }
+
+    .pagination-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 31px;
+        height: 31px;
+        padding: 0 9px;
+        border: 1px solid #e1e6ed;
+        border-radius: 6px;
+        background: white;
+        color: #64748b;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .pagination-link:hover {
+        border-color: var(--navy);
+        background: #f3f6fa;
+        color: var(--navy);
+    }
+
+    .pagination-link.active {
+        border-color: var(--navy);
+        background: var(--navy);
+        color: white;
+        pointer-events: none;
+    }
+
+    .pagination-link.disabled {
+        opacity: .4;
+        pointer-events: none;
+        cursor: default;
+    }
+
+    .pagination-ellipsis {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        color: #98a2b3;
+        font-size: 12px;
+    }
+
     /* MODAL */
+    #modalHariLibur .modal-dialog {
+        max-width: 500px;
+        margin: 1.75rem auto;
+    }
+
     #modalHariLibur .modal-content {
         overflow: hidden;
-        border: none;
+        border: 1px solid rgba(16, 35, 63, .08);
         border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 35px rgba(16, 35, 63, .16);
     }
 
     #modalHariLibur .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 19px 22px;
+        border-bottom: 1px solid rgba(255, 255, 255, .12);
         background: var(--navy);
         color: white;
     }
 
+    #modalHariLibur .modal-title {
+        margin: 0;
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
     #modalHariLibur .modal-header p {
         margin: 5px 0 0;
-        color: rgba(255, 255, 255, .65);
-        font-size: 12px;
+        color: rgba(255, 255, 255, .7);
+        font-size: 11.5px;
     }
 
     #modalHariLibur .modal-header .btn-close {
-        filter: invert(1);
+        width: 12px;
+        height: 12px;
+        padding: 7px;
+        margin: 0;
+        opacity: .85;
+        filter: brightness(0) invert(1);
+    }
+
+    #modalHariLibur .modal-header .btn-close:hover {
+        opacity: 1;
     }
 
     #modalHariLibur .modal-body {
-        padding: 23px;
+        padding: 23px 22px 20px;
     }
 
     #modalHariLibur .modal-body label {
+        display: block;
         margin-bottom: 7px;
-        color: #475467;
-        font-size: 13px;
+        color: #344054;
+        font-size: 12px;
         font-weight: 600;
     }
 
     #modalHariLibur .modal-body .form-control,
     #modalHariLibur .modal-body .form-select {
-        border-color: var(--border);
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #dfe4ea;
         border-radius: 7px;
-        font-size: 13px;
+        background-color: #fff;
+        color: #475467;
+        font-size: 12.5px;
+        box-shadow: none;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    #modalHariLibur .modal-body textarea.form-control {
+        min-height: auto;
+        resize: vertical;
+    }
+
+    #modalHariLibur .modal-body .form-control:focus,
+    #modalHariLibur .modal-body .form-select:focus {
+        border-color: var(--navy);
+        box-shadow: 0 0 0 3px rgba(18, 43, 82, .09);
+    }
+
+    #modalHariLibur .modal-body .petunjuk-tanggal {
+        margin-top: 6px;
+        color: #8491a3 !important;
+        font-size: 10.5px;
+        line-height: 1.5;
+    }
+
+    #modalHariLibur .modal-body .mb-3 {
+        margin-bottom: 17px !important;
+    }
+
+    #modalHariLibur .modal-body .d-flex.justify-content-end {
+        padding-top: 15px;
+        margin-top: 20px !important;
+        border-top: 1px solid #edf0f3;
+        gap: 8px !important;
+    }
+
+    #modalHariLibur .modal-body .btn-light {
+        min-width: 85px;
+        padding: 9px 15px;
+        border: 1px solid #dfe4ea !important;
+        border-radius: 7px;
+        background: white;
+        color: #475467;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .2s ease;
+    }
+
+    #modalHariLibur .modal-body .btn-light:hover {
+        border-color: #cbd5e1 !important;
+        background: #f8fafc;
+        color: #344054;
     }
 
     .btn-save {
+        min-width: 100px;
         padding: 9px 17px;
-        border: none;
+        border: 1px solid var(--navy);
         border-radius: 7px;
-        background: #25aaa3;
+        background: var(--navy);
         color: white;
-        font-size: 13px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .2s ease;
     }
 
     .btn-save:hover {
-        background: #208f89;
+        border-color: var(--navy-light);
+        background: var(--navy-light);
         color: white;
     }
 
-    /* Kalender Flatpickr - gaya kalender bawaan */
+    .btn-save:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+    /* Kalender Flatpickr */
     .flatpickr-calendar {
         width: 270px !important;
         padding: 5px;
@@ -464,7 +652,6 @@
         font-size: 12px;
     }
 
-    /* Header bulan */
     .flatpickr-months {
         height: 35px;
     }
@@ -482,14 +669,12 @@
         display: none;
     }
 
-    /* Navigasi bulan */
     .flatpickr-prev-month,
     .flatpickr-next-month {
         padding: 8px !important;
         fill: #495057 !important;
     }
 
-    /* Nama hari */
     .flatpickr-weekdays {
         height: 28px;
     }
@@ -500,7 +685,6 @@
         color: #495057;
     }
 
-    /* Tanggal */
     .flatpickr-days {
         width: 252px !important;
     }
@@ -519,7 +703,6 @@
         border-radius: 50%;
     }
 
-    /* Tanggal terpilih */
     .flatpickr-day.selected,
     .flatpickr-day.startRange,
     .flatpickr-day.endRange {
@@ -528,7 +711,6 @@
         color: white !important;
     }
 
-    /* Hover tanggal */
     .flatpickr-day:hover {
         background: #e9ecef;
         border-color: #e9ecef;
@@ -567,7 +749,29 @@
         }
 
         .table-footer {
-            flex-direction: column;
+            flex-direction: row;
+            align-items: flex-start;
+        }
+
+        .table-footer span:last-child {
+            max-width: 50%;
+        }
+
+        .pagination-container {
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #modalHariLibur .modal-dialog {
+            margin: 12px;
+        }
+
+        #modalHariLibur .modal-body {
+            padding: 19px 17px;
+        }
+
+        #modalHariLibur .modal-header {
+            padding: 17px;
         }
     }
 </style>
@@ -617,24 +821,33 @@
     </strong>
 
     <div class="pk-filter-grid">
-        <input
-            id="searchLibur"
-            type="search"
-            placeholder="Cari nama hari libur atau keterangan..."
-            aria-label="Cari hari libur"
-        >
+        <div class="pk-filter-group">
+            <label for="searchLibur">Cari Hari Libur</label>
+            <input
+                id="searchLibur"
+                type="search"
+                placeholder="Cari nama hari libur atau keterangan..."
+                aria-label="Cari hari libur"
+            >
+        </div>
 
-        <select id="filterTahun" aria-label="Filter tahun">
-            <option value="">Semua Tahun</option>
-        </select>
+        <div class="pk-filter-group">
+            <label for="filterTahun">Tahun</label>
+            <select id="filterTahun" class="form-select" aria-label="Filter tahun">
+                <option value="">Semua Tahun</option>
+            </select>
+        </div>
 
-        <select id="filterJenis" aria-label="Filter jenis hari libur">
-            <option value="">Semua Jenis Libur</option>
-            <option value="Nasional">Libur Nasional</option>
-            <option value="Khusus MPP">Libur Khusus MPP</option>
-        </select>
+        <div class="pk-filter-group">
+            <label for="filterJenis">Jenis Hari Libur</label>
+            <select id="filterJenis" class="form-select" aria-label="Filter jenis hari libur">
+                <option value="">Semua Jenis Libur</option>
+                <option value="Nasional">Libur Nasional</option>
+                <option value="Khusus MPP">Libur Khusus MPP</option>
+            </select>
+        </div>
 
-        <button class="pk-search-btn" id="cariData" type="button">
+        <button type="button" class="pk-search-btn" id="cariData">
             <i class="bi bi-search"></i>
             Cari Data
         </button>
@@ -681,10 +894,12 @@
     <div class="table-footer">
         <span id="infoData">Silakan lakukan pencarian data hari libur.</span>
         <span>
-            <i class="bi bi-info-circle me-1"></i>
-            Data tersimpan di database MPP.
+            Data jadwal hari libur dan penutupan layanan MPP Kota Tangerang
         </span>
     </div>
+
+    <!-- PAGINATION -->
+    <div id="paginationContainer" class="pagination-container"></div>
 </div>
 
 <!-- MODAL TAMBAH DAN EDIT -->
@@ -791,11 +1006,23 @@
     // Filter yang diterapkan hanya setelah tombol Cari Data diklik.
     let filterDiterapkan = null;
 
+    // Konfigurasi pagination.
+    const jumlahPerHalaman = 10;
+    let halamanAktif = parseInt(
+        new URLSearchParams(window.location.search).get('page') || '1',
+        10
+    );
+
+    if (!Number.isFinite(halamanAktif) || halamanAktif < 1) {
+        halamanAktif = 1;
+    }
+
     const modalElement = document.getElementById('modalHariLibur');
     const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     const form = document.getElementById('formHariLibur');
     const tombolSimpan = form.querySelector('button[type="submit"]');
     const tbody = document.getElementById('hariLiburBody');
+    const paginationContainer = document.getElementById('paginationContainer');
 
     // ============================================================
     // KALENDER MULTI-TANGGAL
@@ -815,15 +1042,22 @@
     // ============================================================
     function formatTanggal(tanggal) {
         if (!tanggal) return '-';
+
         const bagian = String(tanggal).slice(0, 10).split('-');
-        return bagian.length === 3 ? bagian[2] + '-' + bagian[1] + '-' + bagian[0] : '-';
+
+        return bagian.length === 3
+            ? bagian[2] + '-' + bagian[1] + '-' + bagian[0]
+            : '-';
     }
 
     function escapeHTML(teks) {
         return String(teks ?? '').replace(/[&<>"']/g, function (karakter) {
             return {
-                '&': '&amp;', '<': '&lt;', '>': '&gt;',
-                '"': '&quot;', "'": '&#039;'
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
             }[karakter];
         });
     }
@@ -838,10 +1072,14 @@
         if (method !== 'GET') {
             headers['Content-Type'] = 'application/json';
             headers[csrfHeader] = csrfHash;
-            if (payload !== null) opsi.body = JSON.stringify(payload);
+
+            if (payload !== null) {
+                opsi.body = JSON.stringify(payload);
+            }
         }
 
         let response;
+
         try {
             response = await fetch(url, opsi);
         } catch (error) {
@@ -854,14 +1092,21 @@
             : null;
 
         // Bila controller mengembalikan token CSRF terbaru, gunakan langsung.
-        if (hasil && hasil.csrfHash) csrfHash = hasil.csrfHash;
+        if (hasil && hasil.csrfHash) {
+            csrfHash = hasil.csrfHash;
+        }
 
         if (!response.ok || !hasil || hasil.status !== true) {
             if (response.status === 403) {
                 throw new Error('Sesi atau token keamanan sudah berubah. Muat ulang halaman lalu coba lagi.');
             }
-            throw new Error((hasil && hasil.message) || 'Permintaan gagal (HTTP ' + response.status + ').');
+
+            throw new Error(
+                (hasil && hasil.message) ||
+                'Permintaan gagal (HTTP ' + response.status + ').'
+            );
         }
+
         return hasil;
     }
 
@@ -869,7 +1114,13 @@
     // AMBIL DATA ASLI DARI DATABASE
     // ============================================================
     async function muatHariLibur() {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Memuat data hari libur...</td></tr>';
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-state">
+                    Memuat data hari libur...
+                </td>
+            </tr>
+        `;
 
         try {
             const hasil = await requestAPI(apiHariLibur);
@@ -887,19 +1138,49 @@
             perbaruiPilihanTahun();
             perbaruiStatistik();
 
-            // Tampilkan seluruh data saat halaman pertama kali dibuka.
-            filterDiterapkan = {
-                pencarian: '',
-                tahun: '',
-                jenis: ''
-            };
+            const stay = window.adminStayOnPage;
+
+            // Opsi tahun dibuat dari data API, jadi pulihkan draft setelah opsi tersedia.
+            stay?.restoreField('filterTahun', 'draft');
+
+            if (stay?.hasAppliedState()) {
+                filterDiterapkan = {
+                    pencarian: String(
+                        stay.getValue('searchLibur', 'applied') ?? ''
+                    ).toLowerCase().trim(),
+
+                    tahun: String(
+                        stay.getValue('filterTahun', 'applied') ?? ''
+                    ),
+
+                    jenis: String(
+                        stay.getValue('filterJenis', 'applied') ?? ''
+                    )
+                };
+            } else {
+                filterDiterapkan = {
+                    pencarian: '',
+                    tahun: '',
+                    jenis: ''
+                };
+            }
 
             tampilkanHariLibur();
 
         } catch (error) {
-            tbody.innerHTML = '<tr><td colspan="6" class="empty-state">' +
-                escapeHTML(error.message) + '</td></tr>';
-            document.getElementById('infoData').textContent = 'Gagal memuat data';
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+
+            paginationContainer.innerHTML = '';
+            paginationContainer.classList.remove('show');
+
+            document.getElementById('infoData').textContent =
+                'Gagal memuat data';
         }
     }
 
@@ -932,7 +1213,8 @@
     // STATISTIK
     // ============================================================
     function perbaruiStatistik() {
-        document.getElementById('statTotal').textContent = dataHariLibur.length;
+        document.getElementById('statTotal').textContent =
+            dataHariLibur.length;
 
         document.getElementById('statNasional').textContent =
             dataHariLibur.filter(item => item.jenis === 'Nasional').length;
@@ -945,15 +1227,32 @@
     // TAMPILKAN INSTRUKSI SEBELUM PENCARIAN
     // ============================================================
     function tampilkanInstruksiPencarian() {
-        tbody.innerHTML = `<tr>
-            <td colspan="6" class="empty-state">
-                <i class="bi bi-search"></i>
-                Atur filter data, lalu klik tombol Cari Data.
-            </td>
-        </tr>`;
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-state">
+                    <i class="bi bi-search"></i>
+                    Atur filter data, lalu klik tombol Cari Data.
+                </td>
+            </tr>
+        `;
 
         document.getElementById('infoData').textContent =
             'Silakan lakukan pencarian data hari libur.';
+
+        paginationContainer.innerHTML = '';
+        paginationContainer.classList.remove('show');
+    }
+
+    // ============================================================
+    // RESET NOMOR HALAMAN
+    // ============================================================
+    function resetHalaman() {
+        halamanAktif = 1;
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete('page');
+
+        window.history.replaceState({}, '', url);
     }
 
     // ============================================================
@@ -961,12 +1260,109 @@
     // ============================================================
     function cariDataHariLibur() {
         filterDiterapkan = {
-            pencarian: document.getElementById('searchLibur').value.toLowerCase().trim(),
+            pencarian: document.getElementById('searchLibur').value
+                .toLowerCase()
+                .trim(),
+
             tahun: document.getElementById('filterTahun').value,
             jenis: document.getElementById('filterJenis').value
         };
 
+        // Pencarian baru selalu dimulai dari halaman pertama.
+        resetHalaman();
+
         tampilkanHariLibur();
+    }
+
+    // ============================================================
+    // MEMBUAT LINK PAGINATION
+    // ============================================================
+    function buatLinkHalaman(halaman, label, aktif = false, nonaktif = false) {
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('page', halaman);
+
+        const kelas = [
+            'pagination-link',
+            aktif ? 'active' : '',
+            nonaktif ? 'disabled' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+            <a
+                href="${escapeHTML(url.toString())}"
+                class="${kelas}"
+                ${aktif ? 'aria-current="page"' : ''}
+                ${nonaktif ? 'aria-disabled="true"' : ''}
+            >
+                ${label}
+            </a>
+        `;
+    }
+
+    // ============================================================
+    // RENDER PAGINATION
+    // ============================================================
+    function tampilkanPagination(totalData, totalHalaman) {
+        paginationContainer.innerHTML = '';
+
+        // Pagination hanya ditampilkan jika data lebih dari 10.
+        if (totalData <= jumlahPerHalaman || totalHalaman <= 1) {
+            paginationContainer.classList.remove('show');
+            return;
+        }
+
+        let html = '';
+
+        // Tombol sebelumnya.
+        html += buatLinkHalaman(
+            Math.max(1, halamanAktif - 1),
+            '<i class="bi bi-chevron-left"></i>',
+            false,
+            halamanAktif === 1
+        );
+
+        const halamanDitampilkan = new Set();
+
+        halamanDitampilkan.add(1);
+        halamanDitampilkan.add(totalHalaman);
+
+        for (
+            let i = Math.max(1, halamanAktif - 1);
+            i <= Math.min(totalHalaman, halamanAktif + 1);
+            i++
+        ) {
+            halamanDitampilkan.add(i);
+        }
+
+        const daftarHalaman = [...halamanDitampilkan].sort((a, b) => a - b);
+
+        let halamanSebelumnya = 0;
+
+        daftarHalaman.forEach(function (halaman) {
+            if (halamanSebelumnya !== 0 && halaman - halamanSebelumnya > 1) {
+                html += '<span class="pagination-ellipsis">...</span>';
+            }
+
+            html += buatLinkHalaman(
+                halaman,
+                halaman,
+                halaman === halamanAktif
+            );
+
+            halamanSebelumnya = halaman;
+        });
+
+        // Tombol berikutnya.
+        html += buatLinkHalaman(
+            Math.min(totalHalaman, halamanAktif + 1),
+            '<i class="bi bi-chevron-right"></i>',
+            false,
+            halamanAktif === totalHalaman
+        );
+
+        paginationContainer.innerHTML = html;
+        paginationContainer.classList.add('show');
     }
 
     // ============================================================
@@ -995,50 +1391,128 @@
 
         perbaruiStatistik();
 
+        // Jika tidak ada hasil, tampilkan empty state.
         if (hasil.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">
-                <i class="bi bi-calendar2-x"></i>
-                Tidak ada data hari libur yang sesuai.
-                </td></tr>`;
-        } else {
-            tbody.innerHTML = hasil.map(function (item, index) {
-                const badge = item.jenis === 'Nasional'
-                    ? 'badge-national'
-                    : 'badge-special';
+            const databaseKosong = dataHariLibur.length === 0;
 
-                return `<tr>
-                    <td>${index + 1}</td>
-                    <td>${escapeHTML(formatTanggal(item.tanggal))}</td>
-                    <td class="holiday-name">${escapeHTML(item.nama || '-')}</td>
+            const judulKosong = databaseKosong
+                ? 'Belum ada data hari libur'
+                : 'Data hari libur tidak ditemukan';
+
+            const keteranganKosong = databaseKosong
+                ? 'Data hari libur belum tersedia dalam sistem.'
+                : 'Coba ubah kata pencarian atau filter tahun dan jenis libur.';
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-content">
+                        <i class="bi ${databaseKosong ? 'bi-calendar2-week' : 'bi-search'}"></i>
+                        <strong>${judulKosong}</strong>
+                        <span>${keteranganKosong}</span>
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById('infoData').textContent =
+                'Menampilkan 0 dari 0 data hari libur';
+
+            paginationContainer.innerHTML = '';
+            paginationContainer.classList.remove('show');
+
+            return;
+        }
+
+        // Hitung total halaman berdasarkan hasil filter.
+        const totalHalaman = Math.ceil(
+            hasil.length / jumlahPerHalaman
+        );
+
+        // Pastikan halaman aktif tidak melebihi jumlah halaman.
+        if (halamanAktif > totalHalaman) {
+            halamanAktif = totalHalaman;
+        }
+
+        if (halamanAktif < 1) {
+            halamanAktif = 1;
+        }
+
+        const indeksAwal = (halamanAktif - 1) * jumlahPerHalaman;
+        const indeksAkhir = Math.min(
+            indeksAwal + jumlahPerHalaman,
+            hasil.length
+        );
+
+        const dataHalaman = hasil.slice(indeksAwal, indeksAkhir);
+
+        // Render hanya data yang termasuk halaman aktif.
+        tbody.innerHTML = dataHalaman.map(function (item, index) {
+            const badge = item.jenis === 'Nasional'
+                ? 'badge-national'
+                : 'badge-special';
+
+            return `
+                <tr>
+                    <td>${indeksAwal + index + 1}</td>
+
+                    <td>
+                        ${escapeHTML(formatTanggal(item.tanggal))}
+                    </td>
+
+                    <td class="holiday-name">
+                        ${escapeHTML(item.nama || '-')}
+                    </td>
+
                     <td>
                         <span class="holiday-badge ${badge}">
                             ${escapeHTML(item.jenis || '-')}
                         </span>
                     </td>
-                    <td>${escapeHTML(item.keterangan || '-')}</td>
+
+                    <td>
+                        ${escapeHTML(item.keterangan || '-')}
+                    </td>
+
                     <td>
                         <div class="action-group">
-                            <button type="button" class="action-btn edit"
+                            <button
+                                type="button"
+                                class="action-btn edit"
                                 title="Edit Hari Libur"
                                 aria-label="Edit hari libur"
-                                data-action="edit" data-id="${item.id}">
+                                data-action="edit"
+                                data-id="${item.id}"
+                            >
                                 <i class="bi bi-pencil"></i>
                             </button>
 
-                            <button type="button" class="action-btn delete"
+                            <button
+                                type="button"
+                                class="action-btn delete"
                                 title="Hapus Hari Libur"
                                 aria-label="Hapus hari libur"
-                                data-action="hapus" data-id="${item.id}">
+                                data-action="hapus"
+                                data-id="${item.id}"
+                            >
                                 <i class="bi bi-trash3"></i>
                             </button>
                         </div>
                     </td>
-                </tr>`;
-            }).join('');
-        }
+                </tr>
+            `;
+        }).join('');
 
+        // Informasi jumlah data mengikuti hasil filter dan halaman aktif.
         document.getElementById('infoData').textContent =
-            'Menampilkan ' + hasil.length + ' dari ' + dataHariLibur.length + ' data hari libur';
+            'Menampilkan ' +
+            (indeksAwal + 1) +
+            '–' +
+            indeksAkhir +
+            ' dari ' +
+            hasil.length +
+            ' data hari libur';
+
+        // Tampilkan navigasi halaman.
+        tampilkanPagination(hasil.length, totalHalaman);
     }
 
     // ============================================================
@@ -1046,26 +1520,40 @@
     // ============================================================
     function bukaTambah() {
         form.reset();
+
         document.getElementById('liburId').value = '';
+
         kalenderLibur.clear();
         kalenderLibur.set('mode', 'multiple');
 
-        document.getElementById('judulModal').textContent = 'Tambah Hari Libur';
+        document.getElementById('judulModal').textContent =
+            'Tambah Hari Libur';
+
         modal.show();
     }
 
     function editHariLibur(id) {
-        const item = dataHariLibur.find(data => data.id === Number(id));
+        const item = dataHariLibur.find(
+            data => data.id === Number(id)
+        );
+
         if (!item) return;
 
         form.reset();
+
         document.getElementById('liburId').value = item.id;
+
         kalenderLibur.set('mode', 'single');
         kalenderLibur.setDate(item.tanggal, true);
+
         document.getElementById('namaLibur').value = item.nama;
         document.getElementById('jenisLibur').value = item.jenis;
-        document.getElementById('keteranganLibur').value = item.keterangan;
-        document.getElementById('judulModal').textContent = 'Edit Hari Libur';
+        document.getElementById('keteranganLibur').value =
+            item.keterangan;
+
+        document.getElementById('judulModal').textContent =
+            'Edit Hari Libur';
+
         modal.show();
     }
 
@@ -1074,6 +1562,7 @@
     // ============================================================
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
+
         if (!form.reportValidity()) return;
 
         const id = document.getElementById('liburId').value;
@@ -1105,7 +1594,8 @@
 
         const tanggalDuplikat = tanggalTerpilih.filter(tanggal =>
             dataHariLibur.some(item =>
-                item.tanggal === tanggal && String(item.id) !== id
+                item.tanggal === tanggal &&
+                String(item.id) !== id
             )
         );
 
@@ -1114,6 +1604,7 @@
                 'Tanggal berikut sudah terdaftar sebagai hari libur:\n' +
                 tanggalDuplikat.map(formatTanggal).join(', ')
             );
+
             return;
         }
 
@@ -1121,15 +1612,21 @@
 
         try {
             const hasil = await requestAPI(
-                id ? apiHariLibur + '/' + encodeURIComponent(id) : apiHariLibur,
+                id
+                    ? apiHariLibur + '/' + encodeURIComponent(id)
+                    : apiHariLibur,
                 id ? 'PUT' : 'POST',
                 data
             );
 
             modal.hide();
-            alert(hasil.message || 'Data hari libur berhasil disimpan.');
 
-            // Reload mengambil data dan token CSRF terbaru, aman saat regenerate=true.
+            alert(
+                hasil.message ||
+                'Data hari libur berhasil disimpan.'
+            );
+
+            // Reload mengambil data dan token CSRF terbaru.
             window.location.reload();
 
         } catch (error) {
@@ -1144,10 +1641,15 @@
     // HAPUS DATA DI DATABASE (DELETE)
     // ============================================================
     async function hapusHariLibur(id) {
-        const item = dataHariLibur.find(data => data.id === Number(id));
+        const item = dataHariLibur.find(
+            data => data.id === Number(id)
+        );
+
         if (!item) return;
 
-        if (!confirm('Hapus hari libur "' + item.nama + '"?')) return;
+        if (!confirm('Hapus hari libur "' + item.nama + '"?')) {
+            return;
+        }
 
         try {
             const hasil = await requestAPI(
@@ -1155,7 +1657,11 @@
                 'DELETE'
             );
 
-            alert(hasil.message || 'Hari libur berhasil dihapus.');
+            alert(
+                hasil.message ||
+                'Hari libur berhasil dihapus.'
+            );
+
             window.location.reload();
 
         } catch (error) {
@@ -1163,9 +1669,12 @@
         }
     }
 
-    // Delegasi klik untuk tombol aksi dalam tabel.
+    // ============================================================
+    // DELEGASI KLIK TOMBOL AKSI TABEL
+    // ============================================================
     tbody.addEventListener('click', function (event) {
         const tombol = event.target.closest('button[data-action]');
+
         if (!tombol) return;
 
         const id = Number(tombol.dataset.id);
@@ -1184,16 +1693,23 @@
     // ============================================================
 
     // Filter hanya dijalankan ketika tombol Cari Data diklik.
-    document.getElementById('cariData').addEventListener('click', cariDataHariLibur);
+    document.getElementById('cariData').addEventListener(
+        'click',
+        cariDataHariLibur
+    );
 
     // Tekan Enter pada kolom pencarian juga menjalankan pencarian.
-    document.getElementById('searchLibur').addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            cariDataHariLibur();
+    document.getElementById('searchLibur').addEventListener(
+        'keydown',
+        function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                cariDataHariLibur();
+            }
         }
-    });
+    );
 
+    // Ambil data saat halaman dibuka.
     muatHariLibur();
 </script>
 <?= $this->endSection() ?>
