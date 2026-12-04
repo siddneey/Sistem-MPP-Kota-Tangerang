@@ -620,6 +620,14 @@
         box-shadow: 0 0 0 3px rgba(16, 35, 63, 0.08);
     }
 
+    /* PLACEHOLDER MODAL PETUGAS */
+    #modalPetugas input::placeholder,
+    #modalPetugas textarea::placeholder {
+        color: #9ca3af;
+        font-style: italic;
+        opacity: 0.65;
+    }
+
     .password-wrapper {
         position: relative;
     }
@@ -1054,7 +1062,6 @@
                     class="btn btn-save"
                     onclick="simpanPetugas()"
                 >
-                    <i class="bi bi-check-lg"></i>
                     Simpan
                 </button>
             </div>
@@ -1172,9 +1179,14 @@
         }
 
         if (!response.ok || data.status === false) {
-            throw new Error(
-                data.message || `Permintaan gagal (${response.status}).`
-            );
+            const errorMessage =
+                data.message ||
+                data.messages?.error ||
+                data.messages?.username ||
+                data.messages?.password ||
+                `Permintaan gagal ${response.status}`;
+
+            throw new Error(errorMessage);
         }
 
         return data;

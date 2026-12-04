@@ -149,6 +149,7 @@ class MasyarakatController extends BaseController
         $tanggal = trim((string) ($input['tanggal_antrean'] ?? ''));
         $id = filter_var($input['instansi_id'] ?? null, FILTER_VALIDATE_INT);
         $jenis = strtoupper(trim((string) ($input['jenis_antrean'] ?? '')));
+        $nik = trim((string) ($input['nik'] ?? ''));
 
         if (!$this->isValidDate($tanggal)) {
             return $this->response->setStatusCode(400)->setJSON([
@@ -168,9 +169,15 @@ class MasyarakatController extends BaseController
                 'message' => 'Jenis antrean harus BIASA atau PRIORITAS.',
             ]);
         }
+        if (!preg_match('/^\d{16}$/', $nik)) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => false,
+                'message' => 'NIK harus terdiri dari 16 digit angka.',
+            ]);
+        }
 
         try {
-            $hasil = $this->antreanService->ambilAntrean((int) $id, $jenis, $tanggal);
+            $hasil = $this->antreanService->ambilAntrean((int) $id, $jenis, $tanggal, $nik);
             return $this->response
                 ->setStatusCode(($hasil['status'] ?? false) ? 201 : 409)
                 ->setJSON($hasil);

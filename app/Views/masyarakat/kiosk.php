@@ -762,6 +762,89 @@
             color: var(--gray);
         }
 
+        .selected-instansi-jenis {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: var(--navy);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* INPUT NIK */
+        .nik-display {
+            display: block;
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 13px;
+            background: #fff;
+            color: var(--navy);
+            font-family: inherit;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            outline: none;
+            cursor: default;
+        }
+
+        .nik-display::placeholder {
+            color: #c3cad3;
+            font-weight: 600;
+        }
+
+        .nik-display.terisi {
+            border-color: var(--navy-light);
+        }
+
+        .nik-info {
+            margin: 6px 2px 14px;
+            text-align: right;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .nik-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 330px;
+            margin: 0 auto;
+        }
+
+        .nik-key {
+            height: 58px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--navy);
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: 700;
+            touch-action: manipulation;
+            user-select: none;
+            transition: background .12s ease, border-color .12s ease;
+        }
+
+        .nik-key:hover {
+            border-color: var(--navy-light);
+        }
+
+        .nik-key:active {
+            background: #eef2f7;
+            border-color: var(--navy-light);
+        }
+
+        .nik-key-aksi {
+            background: #f1f4f8;
+            font-size: 13px;
+            color: var(--gray);
+        }
+
         .error-message {
             display: none;
             margin-top: 14px;
@@ -1413,7 +1496,13 @@
             <!-- TOMBOL LOGOUT -->
             <footer class="kiosk-bottom">
                 <form action="<?= site_url('kiosk/logout') ?>" method="post" class="m-0">
-     
+                    <?= csrf_field() ?>
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </button>
+                </form>
             </footer>
 
         </div>
@@ -1453,56 +1542,108 @@
         </div>
     </div>
 
-    <!-- MODAL PILIH JENIS ANTREAN -->
+    <!-- MODAL ANTREAN: langkah 1 pilih jenis antrean -> langkah 2 input NIK -->
     <div class="modal fade" id="modalValidasi" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Pilih Jenis Antrean</h5>
+                    <h5 class="modal-title" id="judulModalValidasi">Pilih Jenis Antrean</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
 
                 <div class="modal-body">
-                    <div class="selected-instansi">
-                        <div class="selected-instansi-label">Instansi yang dipilih</div>
-                        <div class="selected-instansi-name" id="namaInstansi">-</div>
-                    </div>
 
-                    <div class="queue-title">Silakan pilih jenis antrean</div>
-
-                    <div id="informasiKuota" class="booking-info" role="status" aria-live="polite">
-                        Memeriksa kuota...
-                    </div>
-
-                    <div class="queue-options">
-                        <div class="queue-option" role="button" tabindex="0"
-                            data-jenis="BIASA"
-                            onclick="pilihJenis('BIASA', this)"
-                            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pilihJenis('BIASA',this)}">
-                            <div class="queue-option-icon"><i class="bi bi-person"></i></div>
-                            <div class="queue-option-name">Antrean Biasa</div>
-                            <div class="queue-option-desc">Untuk masyarakat umum</div>
+                    <!-- LANGKAH 1: JENIS ANTREAN -->
+                    <div id="langkahJenis">
+                        <div class="selected-instansi">
+                            <div class="selected-instansi-label">Instansi yang dipilih</div>
+                            <div class="selected-instansi-name" id="namaInstansi">-</div>
                         </div>
 
-                        <div class="queue-option" role="button" tabindex="0"
-                            data-jenis="PRIORITAS"
-                            onclick="pilihJenis('PRIORITAS', this)"
-                            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pilihJenis('PRIORITAS',this)}">
-                            <div class="queue-option-icon"><i class="bi bi-person-check"></i></div>
-                            <div class="queue-option-name">Antrean Prioritas</div>
-                            <div class="queue-option-desc">Lansia, disabilitas, dll.</div>
+                        <div class="queue-title">Silakan pilih jenis antrean</div>
+
+                        <div id="informasiKuota" class="booking-info" role="status" aria-live="polite">
+                            Memeriksa kuota...
+                        </div>
+
+                        <div class="queue-options">
+                            <div class="queue-option" role="button" tabindex="0"
+                                data-jenis="BIASA"
+                                onclick="pilihJenis('BIASA', this)"
+                                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pilihJenis('BIASA',this)}">
+                                <div class="queue-option-icon"><i class="bi bi-person"></i></div>
+                                <div class="queue-option-name">Antrean Biasa</div>
+                                <div class="queue-option-desc">Untuk masyarakat umum</div>
+                            </div>
+
+                            <div class="queue-option" role="button" tabindex="0"
+                                data-jenis="PRIORITAS"
+                                onclick="pilihJenis('PRIORITAS', this)"
+                                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pilihJenis('PRIORITAS',this)}">
+                                <div class="queue-option-icon"><i class="bi bi-person-check"></i></div>
+                                <div class="queue-option-name">Antrean Prioritas</div>
+                                <div class="queue-option-desc">Lansia, disabilitas, dll.</div>
+                            </div>
+                        </div>
+
+                        <div class="error-message" id="errorJenis">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            Silakan pilih jenis antrean terlebih dahulu.
                         </div>
                     </div>
 
-                    <div class="error-message" id="errorJenis">
-                        <i class="bi bi-exclamation-circle me-1"></i>
-                        Silakan pilih jenis antrean terlebih dahulu.
+                    <!-- LANGKAH 2: INPUT NIK -->
+                    <div id="langkahNik" class="d-none">
+                        <div class="selected-instansi">
+                            <div class="selected-instansi-label">Instansi yang dipilih</div>
+                            <div class="selected-instansi-name" id="namaInstansiNik">-</div>
+                            <span class="selected-instansi-jenis" id="jenisAntreanNik">-</span>
+                        </div>
+
+                        <div class="queue-title" id="labelNik">Masukkan NIK (16 digit)</div>
+
+                        <input type="text" id="inputNik" class="nik-display"
+                            readonly inputmode="none" autocomplete="off"
+                            placeholder="0000 0000 0000 0000"
+                            aria-labelledby="labelNik" aria-describedby="infoNik">
+                        <div class="nik-info" id="infoNik" role="status" aria-live="polite">0 / 16 digit</div>
+
+                        <div class="nik-pad" id="nikPad">
+                            <button type="button" class="nik-key" data-key="1">1</button>
+                            <button type="button" class="nik-key" data-key="2">2</button>
+                            <button type="button" class="nik-key" data-key="3">3</button>
+                            <button type="button" class="nik-key" data-key="4">4</button>
+                            <button type="button" class="nik-key" data-key="5">5</button>
+                            <button type="button" class="nik-key" data-key="6">6</button>
+                            <button type="button" class="nik-key" data-key="7">7</button>
+                            <button type="button" class="nik-key" data-key="8">8</button>
+                            <button type="button" class="nik-key" data-key="9">9</button>
+                            <button type="button" class="nik-key nik-key-aksi" data-key="CLEAR">Hapus semua</button>
+                            <button type="button" class="nik-key" data-key="0">0</button>
+                            <button type="button" class="nik-key nik-key-aksi" data-key="BACK" aria-label="Hapus satu angka">
+                                <i class="bi bi-backspace" style="font-size:20px"></i>
+                            </button>
+                        </div>
+
+                        <div class="error-message" id="errorNik">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            NIK harus 16 digit angka.
+                        </div>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-kiosk-primary" data-bs-dismiss="modal">Batal</button>
-                    <button type="button" class="btn btn-kiosk-yellow" id="btnAmbilNomor" onclick="konfirmasiAntrean()">
+                    <!-- langkah 1 -->
+                    <button type="button" class="btn btn-kiosk-primary" id="btnBatal" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-kiosk-yellow" id="btnSelanjutnya" onclick="keLangkahNik()" disabled>
+                        Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+
+                    <!-- langkah 2 -->
+                    <button type="button" class="btn btn-kiosk-primary d-none" id="btnKembali" onclick="keLangkahJenis()">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali
+                    </button>
+                    <button type="button" class="btn btn-kiosk-yellow d-none" id="btnAmbilNomor" onclick="konfirmasiAntrean()" disabled>
                         Ambil Nomor <i class="bi bi-arrow-right ms-1"></i>
                     </button>
                 </div>
@@ -1586,6 +1727,7 @@
                         <div class="receipt-divider"></div>
 
                         <div class="receipt-lines">
+                            <div>NIK: <b id="receiptNik">-</b></div>
                             <div>Tanggal Antrean: <b id="receiptTanggal">-</b></div>
                             <div>Jam Pelayanan: <b>08.00 - 15.00 WIB</b></div>
                             <div>Nomor WA Pengaduan: <b>0852-8000-0191</b></div>
@@ -1630,6 +1772,10 @@
         let informasiTerakhir = null;
         let pemeriksaanAwal = 0;
         let kuotaBolehDiambil = false;
+        let langkahModal = 'JENIS';   // 'JENIS' | 'NIK'
+        let nikInput = '';
+        const PANJANG_NIK = 16;
+        const WAKTU_DIAM_MODAL = 90;  // detik tanpa sentuhan -> popup ditutup & NIK dihapus
 
         const csrfNama = <?= json_encode(csrf_token()) ?>;
         let csrfHashAktif = <?= json_encode(csrf_hash()) ?>;
@@ -1683,12 +1829,137 @@
             perbaruiTombolAmbil();
         }
 
-        // tombol "Ambil Nomor" aktif hanya jika kuota tersedia DAN jenis antrean sudah dipilih
+        // "Selanjutnya" aktif bila kuota tersedia DAN jenis antrean sudah dipilih.
+        // "Ambil Nomor" aktif bila itu semua terpenuhi DAN NIK sudah 16 digit.
         function perbaruiTombolAmbil() {
             const jenisDipilih = ['BIASA', 'PRIORITAS'].includes(jenisAntrean);
+            const bolehLanjut = kuotaBolehDiambil && jenisDipilih;
+
+            document.getElementById('btnSelanjutnya').disabled = !bolehLanjut;
             document.getElementById('btnAmbilNomor').disabled =
-                !kuotaBolehDiambil || !jenisDipilih || sedangMengambilAntrean;
+                !bolehLanjut || nikInput.length !== PANJANG_NIK || sedangMengambilAntrean;
         }
+
+        /* LANGKAH POPUP: 1) jenis antrean  2) input NIK */
+        function tampilLangkah(langkah) {
+            langkahModal = langkah;
+            const nik = langkah === 'NIK';
+
+            document.getElementById('langkahJenis').classList.toggle('d-none', nik);
+            document.getElementById('langkahNik').classList.toggle('d-none', !nik);
+            document.getElementById('judulModalValidasi').textContent = nik ? 'Masukkan NIK' : 'Pilih Jenis Antrean';
+
+            document.getElementById('btnBatal').classList.toggle('d-none', nik);
+            document.getElementById('btnSelanjutnya').classList.toggle('d-none', nik);
+            document.getElementById('btnKembali').classList.toggle('d-none', !nik);
+            document.getElementById('btnAmbilNomor').classList.toggle('d-none', !nik);
+
+            if (nik) {
+                document.getElementById('namaInstansiNik').textContent = instansiNama || '-';
+                document.getElementById('jenisAntreanNik').textContent =
+                    jenisAntrean === 'PRIORITAS' ? 'Antrean Prioritas' : 'Antrean Biasa';
+            }
+
+            renderNik();
+        }
+
+        function keLangkahNik() {
+            if (!['BIASA', 'PRIORITAS'].includes(jenisAntrean)) {
+                document.getElementById('errorJenis').style.display = 'block';
+                return;
+            }
+
+            if (!kuotaBolehDiambil) return;
+
+            nikInput = '';
+            tampilLangkah('NIK');
+        }
+
+        function keLangkahJenis() {
+            nikInput = '';
+            tampilLangkah('JENIS');
+        }
+
+        /* INPUT NIK (keypad di layar + keyboard fisik) */
+        function renderNik() {
+            const input = document.getElementById('inputNik');
+
+            input.value = nikInput.replace(/(\d{4})(?=\d)/g, '$1 ');
+            input.classList.toggle('terisi', nikInput.length > 0);
+
+            document.getElementById('infoNik').textContent = `${nikInput.length} / ${PANJANG_NIK} digit`;
+            document.getElementById('errorNik').style.display = 'none';
+
+            perbaruiTombolAmbil();
+        }
+
+        function ketikNik(digit) {
+            if (nikInput.length >= PANJANG_NIK) return;
+
+            nikInput += digit;
+            renderNik();
+        }
+
+        function hapusNik() {
+            nikInput = nikInput.slice(0, -1);
+            renderNik();
+        }
+
+        function kosongkanNik() {
+            nikInput = '';
+            renderNik();
+        }
+
+        document.getElementById('nikPad').addEventListener('click', event => {
+            const tombol = event.target.closest('[data-key]');
+            if (!tombol) return;
+
+            const kunci = tombol.dataset.key;
+
+            if (kunci === 'BACK') hapusNik();
+            else if (kunci === 'CLEAR') kosongkanNik();
+            else ketikNik(kunci);
+        });
+
+        const modalValidasiEl = document.getElementById('modalValidasi');
+
+        document.addEventListener('keydown', event => {
+            if (langkahModal !== 'NIK' || !modalValidasiEl.classList.contains('show')) return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+            if (/^\d$/.test(event.key)) {
+                event.preventDefault();
+                ketikNik(event.key);
+            } else if (event.key === 'Backspace') {
+                event.preventDefault();
+                hapusNik();
+            } else if (event.key === 'Enter' && !event.target.closest('button')) {
+                event.preventDefault();
+                if (!document.getElementById('btnAmbilNomor').disabled) konfirmasiAntrean();
+            }
+        });
+
+        /* Pengunjung pergi di tengah pengisian: tutup popup & hapus NIK supaya tidak terlihat pengunjung berikutnya */
+        let timerDiamModal = null;
+
+        function aturUlangTimerDiam() {
+            clearTimeout(timerDiamModal);
+
+            if (!modalValidasiEl.classList.contains('show')) return;
+
+            timerDiamModal = setTimeout(() => {
+                bootstrap.Modal.getOrCreateInstance(modalValidasiEl).hide();
+            }, WAKTU_DIAM_MODAL * 1000);
+        }
+
+        ['pointerdown', 'keydown'].forEach(nama => modalValidasiEl.addEventListener(nama, aturUlangTimerDiam));
+        modalValidasiEl.addEventListener('shown.bs.modal', aturUlangTimerDiam);
+
+        modalValidasiEl.addEventListener('hidden.bs.modal', () => {
+            clearTimeout(timerDiamModal);
+            nikInput = '';
+            tampilLangkah('JENIS');
+        });
 
         /* LOGO INSTANSI */
         const BASE_ASSETS = <?= json_encode(rtrim(base_url('assets'), '/')) ?>;
@@ -1954,7 +2225,9 @@
 
         function bukaModalJenisAntrean() {
             jenisAntrean = null;
+            nikInput = '';
             setTombolAntrean(false);
+            tampilLangkah('JENIS');
 
             document.getElementById('namaInstansi').textContent = instansiNama;
             document.getElementById('errorJenis').style.display = 'none';
@@ -2095,6 +2368,13 @@
             perbaruiTombolAmbil();
         }
 
+        /* NIK DI STRUK: ubah ke true untuk menyensor tengahnya (3671********8901) */
+        const SENSOR_NIK_STRUK = false;
+        function formatNikStruk(nik) {
+            if (!SENSOR_NIK_STRUK) return nik;
+            return nik.slice(0, 4) + '*'.repeat(Math.max(0, nik.length - 8)) + nik.slice(-4);
+        }
+
         /* SIMPAN ANTREAN DAN TAMPILKAN STRUK */
         async function konfirmasiAntrean() {
             if (sedangMengambilAntrean || !kuotaBolehDiambil) return;
@@ -2106,6 +2386,11 @@
 
             if (!['BIASA', 'PRIORITAS'].includes(jenisAntrean)) {
                 document.getElementById('errorJenis').style.display = 'block';
+                return;
+            }
+
+            if (!/^\d{16}$/.test(nikInput)) {
+                document.getElementById('errorNik').style.display = 'block';
                 return;
             }
 
@@ -2148,7 +2433,8 @@
                     body: JSON.stringify({
                         instansi_id: instansiId,
                         tanggal_antrean: tanggalAPI,
-                        jenis_antrean: jenisAntrean
+                        jenis_antrean: jenisAntrean,
+                        nik: nikInput
                     })
                 });
 
@@ -2159,6 +2445,9 @@
                 if (!response.ok || !hasil.status) {
                     throw new Error(hasil.message || 'Gagal mengambil antrean.');
                 }
+
+                const nikUntukStruk = nikInput;
+                nikInput = ''; // NIK dihapus dari input setelah terkirim
 
                 const nomor = Number(hasil.data?.nomor_antrean);
 
@@ -2171,6 +2460,7 @@
 
                 document.getElementById('receiptPrioritas').classList.toggle('d-none', jenisAntrean !== 'PRIORITAS');
                 document.getElementById('receiptTanggal').textContent = formatTanggalStruk(tanggalDipilih);
+                document.getElementById('receiptNik').textContent = formatNikStruk(nikUntukStruk);
 
                 const modalValidasi = document.getElementById('modalValidasi');
 
@@ -2260,6 +2550,7 @@
             hentikanTimerStruk();
             sedangMencetak = false;
             statusCetakEl.textContent = '';
+            document.getElementById('receiptNik').textContent = '-';
 
             resetPilihanLayanan();
         });

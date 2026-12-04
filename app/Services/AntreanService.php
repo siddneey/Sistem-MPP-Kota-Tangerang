@@ -41,7 +41,7 @@ class AntreanService
         $this->kuotaInstansiModel = new KuotaInstansiModel();
     }
 
-    public function ambilAntrean(int $instansiId, string $jenisAntrean, string $tanggal): array
+    public function ambilAntrean(int $instansiId, string $jenisAntrean, string $tanggal, string $nik): array
     {
         $jenisAntrean = strtoupper(trim($jenisAntrean));
         $hariIni = date('Y-m-d');
@@ -53,6 +53,11 @@ class AntreanService
         $this->validasiHariPelayanan($tanggal);
         $this->validasiJamPengambilan($tanggal);
         $instansi = $this->validasiInstansi($instansiId);
+        
+        // VALIDASI NIK
+        if (!preg_match('/^\d{16}$/', $nik)) {
+            throw new InvalidArgumentException('NIK harus terdiri dari 16 digit angka.');
+        }
 
         $this->db->transBegin();
         try {
@@ -85,6 +90,7 @@ class AntreanService
                 'nomor_antrean' => $nomorAntrean,
                 'jenis_antrean' => $jenisAntrean,
                 'instansi_awal_id' => $instansiId,
+                'nik' => $nik,
                 'waktu_ambil' => $waktuAmbil,
             ], true);
             if (!$antreanId) {

@@ -16,6 +16,7 @@ class AntreanModel extends Model
         'nomor_antrean',
         'jenis_antrean',
         'instansi_awal_id',
+        'nik',
         'waktu_ambil',
     ];
 

@@ -576,6 +576,34 @@
         resize: vertical;
     }
 
+    /* Ikon kalender pada input tanggal */
+    #modalHariLibur .date-picker-wrapper {
+        position: relative;
+    }
+
+    #modalHariLibur .date-picker-wrapper .form-control {
+        padding-right: 38px;
+        cursor: pointer;
+        background-color: #fff;
+    }
+
+    #modalHariLibur .date-picker-icon {
+        position: absolute;
+        top: 50%;
+        right: 13px;
+        transform: translateY(-50%);
+        color: #667085;
+        font-size: 15px;
+        pointer-events: none;
+    }
+
+    /* Placeholder dibuat seperti teks contoh pengisian */
+    #modalHariLibur .modal-body .form-control::placeholder {
+        color: #98a2b3;
+        opacity: .72;
+        font-style: italic;
+    }
+
     #modalHariLibur .modal-body .form-control:focus,
     #modalHariLibur .modal-body .form-select:focus {
         border-color: var(--navy);
@@ -593,47 +621,38 @@
         margin-bottom: 17px !important;
     }
 
-    #modalHariLibur .modal-body .d-flex.justify-content-end {
-        padding-top: 15px;
-        margin-top: 20px !important;
-        border-top: 1px solid #edf0f3;
-        gap: 8px !important;
+    #modalHariLibur .modal-footer {
+        padding: 13px 20px;
+        border-top: 1px solid var(--border);
+        gap: 8px;
     }
 
-    #modalHariLibur .modal-body .btn-light {
-        min-width: 85px;
-        padding: 9px 15px;
-        border: 1px solid #dfe4ea !important;
+    #modalHariLibur .modal-footer .btn-light {
+        border: 1px solid red;
         border-radius: 7px;
         background: white;
-        color: #475467;
+        color: #c62828;
         font-size: 12px;
-        font-weight: 600;
-        transition: .2s ease;
     }
 
-    #modalHariLibur .modal-body .btn-light:hover {
-        border-color: #cbd5e1 !important;
-        background: #f8fafc;
-        color: #344054;
+    #modalHariLibur .modal-footer .btn-light:hover,
+    #modalHariLibur .modal-footer .btn-light:focus {
+        background: var(--red);
+        color: #fff;
     }
 
-    .btn-save {
-        min-width: 100px;
-        padding: 9px 17px;
-        border: 1px solid var(--navy);
+    #modalHariLibur .modal-footer .btn-save {
+        border: 0;
         border-radius: 7px;
         background: var(--navy);
-        color: white;
+        color: #fff;
         font-size: 12px;
-        font-weight: 600;
-        transition: .2s ease;
     }
 
-    .btn-save:hover {
-        border-color: var(--navy-light);
+    #modalHariLibur .modal-footer .btn-save:hover,
+    #modalHariLibur .modal-footer .btn-save:focus {
         background: var(--navy-light);
-        color: white;
+        color: #fff;
     }
 
     .btn-save:disabled {
@@ -909,7 +928,6 @@
             <div class="modal-header">
                 <div>
                     <h5 class="modal-title" id="judulModal">Tambah Hari Libur</h5>
-                    <p>Lengkapi informasi hari libur di bawah ini.</p>
                 </div>
                 <button
                     type="button"
@@ -925,14 +943,17 @@
 
                     <div class="mb-3">
                         <label for="tanggalLibur">Tanggal Libur</label>
-                        <input
-                            type="text"
-                            id="tanggalLibur"
-                            class="form-control"
-                            placeholder="Pilih tanggal libur"
-                            autocomplete="off"
-                            required
-                        >
+                        <div class="date-picker-wrapper">
+                            <input
+                                type="text"
+                                id="tanggalLibur"
+                                class="form-control"
+                                placeholder="Pilih tanggal libur"
+                                autocomplete="off"
+                                required
+                            >
+                            <i class="bi bi-calendar3 date-picker-icon" aria-hidden="true"></i>
+                        </div>
                         <small class="text-muted petunjuk-tanggal">
                             Pilih satu atau beberapa tanggal sesuai kebutuhan.
                         </small>
@@ -970,19 +991,21 @@
                         ></textarea>
                     </div>
 
-                    <div class="d-flex justify-content-end gap-2 mt-4">
-                        <button
-                            type="button"
-                            class="btn btn-light border"
-                            data-bs-dismiss="modal"
-                        >Batal</button>
-
-                        <button type="submit" class="btn-save">
-                            <i class="bi bi-check2-circle me-1"></i>
-                            Simpan
-                        </button>
-                    </div>
                 </form>
+            </div>
+
+            <div class="modal-footer">
+                <button
+                    type="button"
+                    class="btn btn-light"   
+                    data-bs-dismiss="modal"
+                >
+                    Batal
+                </button>
+
+                <button type="submit" form="formHariLibur" class="btn btn-save">    
+                    Simpan
+                </button>
             </div>
         </div>
     </div>
