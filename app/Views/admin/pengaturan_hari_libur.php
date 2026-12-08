@@ -1043,7 +1043,7 @@
     const modalElement = document.getElementById('modalHariLibur');
     const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     const form = document.getElementById('formHariLibur');
-    const tombolSimpan = form.querySelector('button[type="submit"]');
+    const tombolSimpan = document.querySelector('#modalHariLibur button[form="formHariLibur"]');
     const tbody = document.getElementById('hariLiburBody');
     const paginationContainer = document.getElementById('paginationContainer');
 

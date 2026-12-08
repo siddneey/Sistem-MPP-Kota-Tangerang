@@ -51,7 +51,7 @@ class UsersSeeder extends Seeder
                 'role_id'     => 3,
                 'instansi_id' => null,
                 'username'    => 'kiosk 1',
-                'password'    => '$2y$10$dIdI1ZAbPCggXLxC/NtAIOEMSNG1Bi5/uqj8mW4Tq/38Q6JgDZ0B2',
+                'password'    => $password,
                 'created_at'  => date('Y-m-d H:i:s'),
                 'updated_at'  => date('Y-m-d H:i:s'),
                 'status'      => 'Aktif',

@@ -106,7 +106,7 @@ class MasyarakatController extends BaseController
             $tanggalObj = new DateTimeImmutable($tanggal);
             $akhirPekan = (int) $tanggalObj->format('N') >= 6;
             $libur = $db->table('hari_libur')->where('tanggal', $tanggal)->countAllResults() > 0;
-            $jamBuka = $booking || (date('H:i:s') >= '08:00:00' && date('H:i:s') <= '21:00:00');
+            $jamBuka = $booking || (date('H:i:s') >= '08:00:00' && date('H:i:s') <= '15:00:00');
             $bisaAmbil = $instansi['status'] === 'Aktif' && $tersisa > 0 && !$akhirPekan && !$libur && $jamBuka;
 
             return $this->response->setJSON([
@@ -149,7 +149,8 @@ class MasyarakatController extends BaseController
         $tanggal = trim((string) ($input['tanggal_antrean'] ?? ''));
         $id = filter_var($input['instansi_id'] ?? null, FILTER_VALIDATE_INT);
         $jenis = strtoupper(trim((string) ($input['jenis_antrean'] ?? '')));
-        $nik = trim((string) ($input['nik'] ?? ''));
+        $nama = trim((string) ($input['nama'] ?? ''));
+        $noTelp = trim((string) ($input['no_telp'] ?? ''));
 
         if (!$this->isValidDate($tanggal)) {
             return $this->response->setStatusCode(400)->setJSON([
@@ -157,27 +158,62 @@ class MasyarakatController extends BaseController
                 'message' => 'Tanggal antrean harus berformat YYYY-MM-DD.',
             ]);
         }
+
         if ($id === false || $id < 1) {
             return $this->response->setStatusCode(400)->setJSON([
                 'status' => false,
                 'message' => 'Instansi wajib dipilih.',
             ]);
         }
+
         if (!in_array($jenis, ['BIASA', 'PRIORITAS'], true)) {
             return $this->response->setStatusCode(400)->setJSON([
                 'status' => false,
                 'message' => 'Jenis antrean harus BIASA atau PRIORITAS.',
             ]);
         }
-        if (!preg_match('/^\d{16}$/', $nik)) {
+
+        // Validasi nama pemohon
+        if ($nama === '') {
             return $this->response->setStatusCode(400)->setJSON([
                 'status' => false,
-                'message' => 'NIK harus terdiri dari 16 digit angka.',
+                'message' => 'Nama lengkap wajib diisi.',
+            ]);
+        }
+
+        if (mb_strlen($nama) > 100) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => false,
+                'message' => 'Nama lengkap maksimal 100 karakter.',
+            ]);
+        }
+
+        // Validasi nomor telepon
+        if (!preg_match('/^\+?[0-9\s()-]+$/', $noTelp)) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => false,
+                'message' => 'Format nomor telepon tidak valid.',
+            ]);
+        }
+
+        $jumlahDigit = strlen(preg_replace('/\D/', '', $noTelp));
+
+        if ($jumlahDigit < 10 || $jumlahDigit > 15) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => false,
+                'message' => 'Nomor telepon harus terdiri dari 10 sampai 15 digit.',
             ]);
         }
 
         try {
-            $hasil = $this->antreanService->ambilAntrean((int) $id, $jenis, $tanggal, $nik);
+            $hasil = $this->antreanService->ambilAntrean(
+                (int) $id,
+                $jenis,
+                $tanggal,
+                $nama,
+                $noTelp
+            );
+
             return $this->response
                 ->setStatusCode(($hasil['status'] ?? false) ? 201 : 409)
                 ->setJSON($hasil);
